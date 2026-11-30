@@ -67,15 +67,17 @@
           <span class="fb-tab-badge">{{ String.fromCharCode(65 + i) }}</span>
           <span>{{ chapter.name?.trim() || 'Untitled chapter' }}</span>
           <span class="fb-tab-count">{{ chapter.subSections?.length ?? 0 }}</span>
-          @if (fbService.currentSection()?.id === chapter.id) {
+          @if (fbService.currentSection()?.id === chapter.id && !singleSection()) {
             <span class="material-icons uk-cursor-pointer" style="font-size: 15px; margin-left: 2px; color: var(--fb-faint);"
                   (click)="$event.stopPropagation(); fbService.deleteSection(i)">close</span>
           }
         </div>
       }
+      @if (!singleSection()) {
       <div class="fb-tab fb-tab-add" (click)="fbService.addSection()">
         <span class="material-icons" style="font-size: 16px;">add</span> Section
       </div>
+      }
     </div>
 
     <!-- Body: subsections sidebar / content / settings panel -->
@@ -91,7 +93,7 @@
       <div class="fb-content-col">
         @if (!fbService.currentSection()) {
 
-          <app-main-info></app-main-info>
+          <app-main-info [hideNotice]="customActions()"></app-main-info>
 
         } @else {
 

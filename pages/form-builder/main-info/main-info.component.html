@@ -18,6 +18,7 @@
       </ckeditor>
     </div>
   </div>
+  @if (!hideNotice()) {
   <div class="uk-margin">
     <h6 (click)="focusEditor('noticeEditor')" class="uk-margin-small-bottom uk-form-label">Notice </h6>
 <!--    <label (click)="focusEditor('noticeEditor')" class="uk-form-label uk-margin-small-bottom">Notice </label>-->
@@ -28,4 +29,5 @@
       </ckeditor>
     </div>
   </div>
+  }
 </div>

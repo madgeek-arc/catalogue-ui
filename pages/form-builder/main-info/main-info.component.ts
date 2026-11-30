@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, input } from "@angular/core";
 import { CKEditorModule } from "@ckeditor/ckeditor5-angular";
 import { FormsModule } from "@angular/forms";
 import { FormBuilderService } from "../../../services/form-builder.service";
@@ -17,6 +17,8 @@ import type { Editor } from '@ckeditor/ckeditor5-core';
 
 export class MainInfoComponent {
   protected fbService = inject(FormBuilderService);
+
+  hideNotice = input<boolean>(false);
 
   public editor = ClassicEditor;
 

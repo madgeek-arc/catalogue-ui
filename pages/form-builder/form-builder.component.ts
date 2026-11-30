@@ -62,6 +62,8 @@ export class FormBuilderComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('modalJson') jsonModalElement!: ElementRef;
 
   customActions = input<boolean>(false);
+  // when true the model keeps its single top-level section: no add/delete section controls
+  singleSection = input<boolean>(false);
   backDestination = input<string | null>(null);
   saveAction = output<Model>();
 
@@ -102,7 +104,8 @@ export class FormBuilderComponent implements OnInit, AfterViewInit, OnDestroy {
     //   this.editMode = false;
     // } else {
 
-    if (!this.fbService.model()) {
+    // with customActions the host component loads the model itself (its route id is not a model id)
+    if (!this.fbService.model() && !this.customActions()) {
       this.route.paramMap
         .pipe(
           map((params) => params.get('id')),
