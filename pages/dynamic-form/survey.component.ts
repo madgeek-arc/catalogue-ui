@@ -86,6 +86,9 @@ export class SurveyComponent implements OnInit, OnChanges, OnDestroy, AfterViewI
   chapterChangeMap: Map<string,boolean> = new Map<string, boolean>();
   currentChapter: Section | null = null;
   sortedSurveyAnswers: Object = {};
+  // unique per instance: several surveys can be on one page and the tab switcher connects by id
+  private static nextId = 0;
+  readonly topTabsId = 'top-navigation-tabs-' + SurveyComponent.nextId++;
   ready: boolean = false;
   timeoutId: ReturnType<typeof setTimeout> | null = null;
 

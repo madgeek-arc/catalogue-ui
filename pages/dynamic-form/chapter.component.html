@@ -29,7 +29,7 @@
                     @if (tabsHeader) {
                       <div class="tabsTitle uk-margin-bottom">{{tabsHeader}}</div>
                     }
-                    <ul id="{{chapter.name}}" class="uk-tab uk-tab-left"
+                    <ul id="{{chapter.id}}" class="uk-tab uk-tab-left"
                       [attr.uk-switcher]="'connect: #side-tab-'+chapter.id">
                       @for (tab of fields; track tab; let i = $index) {
                         <li (click)="setTabIndex(i)">
