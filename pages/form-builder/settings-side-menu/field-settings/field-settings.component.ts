@@ -28,11 +28,14 @@ export class FieldSettingsComponent {
   public editor = ClassicEditor;
 
   options = computed(() => {
-    if (['string', 'largeText', 'richText', 'url', 'date', 'number'].includes(this.fbService.currentField()?.typeInfo.type as string))
+    if (['string', 'largeText', 'richText', 'url', 'email', 'phone', 'date', 'number'].includes(this.fbService.currentField()?.typeInfo.type as string))
       return [
         {label: 'Simple input', value: 'string'},
         {label: 'Rich text', value: 'richText'},
         {label: 'Text area', value: 'largeText'},
+        {label: 'URL', value: 'url'},
+        {label: 'Email', value: 'email'},
+        {label: 'Phone number', value: 'phone'},
         {label: 'Date input', value: 'date'},
         {label: 'Number input', value: 'number'}
       ];

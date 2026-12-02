@@ -65,7 +65,7 @@
         <div class="fb-tab" [class.fb-tab--active]="fbService.currentSection()?.id === chapter.id"
              (click)="selectChapter(chapter)">
           <span class="fb-tab-badge">{{ String.fromCharCode(65 + i) }}</span>
-          <span>{{ chapter.name?.trim() || 'Untitled chapter' }}</span>
+          <span>{{ chapter.name?.trim() || 'Untitled section' }}</span>
           <span class="fb-tab-count">{{ chapter.subSections?.length ?? 0 }}</span>
           @if (fbService.currentSection()?.id === chapter.id && !singleSection()) {
             <span class="material-icons uk-cursor-pointer" style="font-size: 15px; margin-left: 2px; color: var(--fb-faint);"
@@ -98,13 +98,13 @@
         } @else {
 
           @if (!fbService.currentSubsection()) {
-            <h5>{{ fbService.currentSection().name?.trim() || 'Untitled Chapter' }}</h5>
+            <h5>{{ fbService.currentSection().name?.trim() || 'Untitled Section' }}</h5>
             <p [innerHTML]="fbService.currentSection().description" class="uk-text-light"></p>
           }
 
           @if (fbService.currentSubsection()) {
             <div class="uk-card card-simple uk-padding-small uk-margin-bottom uk-margin-bottom">
-              <h6 class="uk-margin-remove-bottom">{{ fbService.currentSubsection().name ?? 'Untitled Section' }}
+              <h6 class="uk-margin-remove-bottom">{{ fbService.currentSubsection().name ?? 'Untitled Subsection' }}
                 <span class="uk-text-muted uk-text-small">{{ fbService.currentSubsection().fields?.length ?? 0 }} fields</span>
               </h6>
               <p [innerHTML]="fbService.currentSubsection().description" class="uk-text-light uk-margin-remove-top"></p>

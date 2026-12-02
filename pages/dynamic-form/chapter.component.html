@@ -107,7 +107,7 @@
                               <div #scrollContainer
                                    [ngClass]="(!enableCommenting || commentsPerSubSection.get(group.id) === 0) ? 'uk-width-1-1' : 'uk-width-3-4'">
                                 <div class="uk-card card-simple uk-padding-small uk-margin-bottom">
-                                  <h6 class="uk-margin-remove-bottom">{{ group.name ?? 'Untitled Section' }}
+                                  <h6 class="uk-margin-remove-bottom">{{ group.name ?? 'Untitled Subsection' }}
                                     <span class="uk-text-muted uk-text-small">{{ group.fields?.length ?? 0 }} fields</span>
                                   </h6>
                                   <p [innerHTML]="group.description" class="uk-text-light uk-margin-remove-top"></p>

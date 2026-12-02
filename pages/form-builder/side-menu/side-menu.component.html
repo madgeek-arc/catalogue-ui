@@ -4,7 +4,7 @@
          (click)="emitSelection(fbService.currentSection(), subsection, null, 'section')">
       <span class="uk-text-truncate">
         <span class="uk-text-muted">{{ String.fromCharCode(65 + chapterIndex()) }}{{ i + 1 }}</span>
-        {{ subsection.name?.trim() || 'Untitled section ' + (i + 1) }}
+        {{ subsection.name?.trim() || 'Untitled subsection ' + (i + 1) }}
       </span>
       <span class="uk-flex uk-flex-middle">
         <span class="fb-sub-count">{{ subsection.fields?.length ?? 0 }}</span>

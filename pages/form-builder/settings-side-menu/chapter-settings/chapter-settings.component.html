@@ -1,11 +1,11 @@
 <section>
-  <h6 class="uk-flex uk-flex-middle"><span class="material-symbols-outlined uk-margin-small-right">settings</span>Chapter settings</h6>
+  <h6 class="uk-flex uk-flex-middle"><span class="material-symbols-outlined uk-margin-small-right">settings</span>Section settings</h6>
   <div class="uk-margin">
-<!--    <label for="chapterName" class="uk-form-label uk-margin-small-bottom">Chapter Name*</label>-->
-    <div for="chapterName" class="uk-margin-small-bottom uk-text-muted">Chapter Name*</div>
+<!--    <label for="chapterName" class="uk-form-label uk-margin-small-bottom">Section Name*</label>-->
+    <div for="chapterName" class="uk-margin-small-bottom uk-text-muted">Section Name*</div>
     <div class="uk-form-controls">
       <input id="chapterName" class="uk-input" [ngModel]="fbService.currentSection()?.name"
-             (ngModelChange)="fbService.setSectionName($event)" placeholder="Untitled Chapter">
+             (ngModelChange)="fbService.setSectionName($event)" placeholder="Untitled Section">
     </div>
   </div>
   <div class="uk-margin">
@@ -14,7 +14,7 @@
     <div class="uk-form-controls">
       <ckeditor id="chapterDescription" [editor]="editor" [ngModel]="fbService.currentSection()?.description"
                 (ngModelChange)="fbService.setSectionDescription($event)"
-                [config]="{placeholder: 'Give a short description for the chapter'}">
+                [config]="{placeholder: 'Give a short description for the section'}">
       </ckeditor>
     </div>
   </div>
