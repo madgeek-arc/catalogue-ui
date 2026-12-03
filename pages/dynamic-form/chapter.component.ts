@@ -13,7 +13,10 @@ type SectionComments = {
     selector: 'app-chapter',
     templateUrl: './chapter.component.html',
     providers: [FormControlService],
-    standalone: false
+    standalone: false,
+    // Hide the card wrapper of a top-level field whose content is entirely hidden (e.g. by 'dependsOn'),
+    // otherwise an empty box is left behind.
+    styles: [`:host ::ng-deep .field-card:has(.reference-item.uk-hidden):not(:has(.reference-item:not(.uk-hidden))) { display: none; }`]
 })
 
 export class ChapterComponent implements OnChanges {
