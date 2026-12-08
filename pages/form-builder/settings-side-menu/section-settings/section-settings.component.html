@@ -4,7 +4,7 @@
     <div for="sectionName" class="uk-margin-small-bottom uk-text-muted">Subsection Name *</div>
 <!--    <label for="sectionName" class="uk-form-label uk-margin-small-bottom">Subsection Name *</label>-->
     <div class="uk-form-controls">
-      <input id="sectionName" class="uk-input" [ngModel]="$safeNavigationMigration(fbService.currentSubsection()?.name)"
+      <input id="sectionName" class="uk-input" [ngModel]="(fbService.currentSubsection()?.name ?? null)"
              (ngModelChange)="fbService.setSubSectionName($event)" placeholder="Untitled Subsection">
     </div>
   </div>
@@ -12,7 +12,7 @@
     <div for="sectionDescription" class="uk-margin-small-bottom uk-text-muted">Description *</div>
 <!--    <label for="sectionDescription" class="uk-form-label uk-margin-small-bottom">Description *</label>-->
     <div class="uk-form-controls">
-      <app-rich-text-editor id="sectionDescription" [ngModel]="$safeNavigationMigration(fbService.currentSubsection()?.description)"
+      <app-rich-text-editor id="sectionDescription" [ngModel]="(fbService.currentSubsection()?.description ?? null)"
                 (ngModelChange)="fbService.setSubSectionDescription($event)"
                 placeholder="Give a short description for the subsection">
       </app-rich-text-editor>
