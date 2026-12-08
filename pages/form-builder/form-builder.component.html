@@ -69,17 +69,19 @@
         <div class="fb-tab" [class.fb-tab--active]="fbService.currentSection()?.id === chapter.id"
              (click)="selectChapter(chapter)">
           <span class="fb-tab-badge">{{ String.fromCharCode(65 + i) }}</span>
-          <span>{{ chapter.name?.trim() || 'Untitled chapter' }}</span>
+          <span>{{ chapter.name?.trim() || 'Untitled section' }}</span>
           <span class="fb-tab-count">{{ chapter.subSections?.length ?? 0 }}</span>
-          @if (fbService.currentSection()?.id === chapter.id) {
+          @if (fbService.currentSection()?.id === chapter.id && !singleSection()) {
             <span class="material-icons uk-cursor-pointer" style="font-size: 15px; margin-left: 2px; color: var(--fb-faint);"
                   (click)="$event.stopPropagation(); fbService.deleteSection(i)">close</span>
           }
         </div>
       }
+      @if (!singleSection()) {
       <div class="fb-tab fb-tab-add" (click)="fbService.addSection()">
         <span class="material-icons" style="font-size: 16px;">add</span> Section
       </div>
+      }
     </div>
 
     <!-- Body: subsections sidebar / content / settings panel -->
@@ -95,18 +97,18 @@
       <div class="fb-content-col">
         @if (!fbService.currentSection()) {
 
-          <app-main-info></app-main-info>
+          <app-main-info [hideNotice]="customActions()"></app-main-info>
 
         } @else {
 
           @if (!fbService.currentSubsection()) {
-            <h5>{{ fbService.currentSection().name?.trim() || 'Untitled Chapter' }}</h5>
+            <h5>{{ fbService.currentSection().name?.trim() || 'Untitled Section' }}</h5>
             <p [innerHTML]="fbService.currentSection().description" class="uk-text-light"></p>
           }
 
           @if (fbService.currentSubsection()) {
             <div class="uk-card card-simple uk-padding-small uk-margin-bottom uk-margin-bottom">
-              <h6 class="uk-margin-remove-bottom">{{ fbService.currentSubsection().name ?? 'Untitled Section' }}
+              <h6 class="uk-margin-remove-bottom">{{ fbService.currentSubsection().name ?? 'Untitled Subsection' }}
                 <span class="uk-text-muted uk-text-small">{{ fbService.currentSubsection().fields?.length ?? 0 }} fields</span>
               </h6>
               <p [innerHTML]="fbService.currentSubsection().description" class="uk-text-light uk-margin-remove-top"></p>
@@ -216,7 +218,7 @@
           <app-survey [model]="fbService.model()" [freeView]="true" [enableWebsocket]="false" [enableCommenting]="false">
             <div class="uk-grid form-top-section">
               <h5 class="uk-width-1-1 uk-margin-bottom">{{ fbService.model()?.name }}</h5>
-              <p class="uk-margin-bottom" [innerHTML]="$safeNavigationMigration(fbService.model()?.notice)"></p>
+              <p class="uk-margin-bottom" [innerHTML]="(fbService.model()?.notice ?? null)"></p>
             </div>
             <div class="form-action-bar titleAndActionsBar uk-flex uk-flex-right" style="min-height: 40px"></div>
 

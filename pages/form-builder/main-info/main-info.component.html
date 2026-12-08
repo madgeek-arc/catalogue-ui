@@ -4,26 +4,28 @@
     <h6 for="sectionName" class="uk-margin-small-bottom uk-form-label">Title *</h6>
 <!--    <label for="sectionName" class="uk-form-label uk-margin-small-bottom">Title *</label>-->
     <div class="uk-form-controls">
-      <input id="sectionName" class="uk-input" placeholder="Untitled Section"
-             [ngModel]="$safeNavigationMigration(fbService.model()?.name)" (ngModelChange)="fbService.setModelTitle($event)">
+      <input id="sectionName" class="uk-input" placeholder="Untitled"
+             [ngModel]="(fbService.model()?.name ?? null)" (ngModelChange)="fbService.setModelTitle($event)">
     </div>
   </div>
   <div class="uk-margin">
     <h6 (click)="descriptionEditor.focus()" class="uk-margin-small-bottom uk-form-label">Description *</h6>
     <div class="uk-form-controls">
       <app-rich-text-editor #descriptionEditor
-                [ngModel]="$safeNavigationMigration(fbService.model()?.description)" (ngModelChange)="fbService.setModelDescription($event)"
+                [ngModel]="(fbService.model()?.description ?? null)" (ngModelChange)="fbService.setModelDescription($event)"
                 placeholder="A description about the form">
       </app-rich-text-editor>
     </div>
   </div>
+  @if (!hideNotice()) {
   <div class="uk-margin">
     <h6 (click)="noticeEditor.focus()" class="uk-margin-small-bottom uk-form-label">Notice </h6>
     <div class="uk-form-controls">
       <app-rich-text-editor #noticeEditor
-                [ngModel]="$safeNavigationMigration(fbService.model()?.notice)" (ngModelChange)="fbService.setModelNotice($event)"
+                [ngModel]="(fbService.model()?.notice ?? null)" (ngModelChange)="fbService.setModelNotice($event)"
                 placeholder="A small notice about the form">
       </app-rich-text-editor>
     </div>
   </div>
+  }
 </div>

@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, effect, inject, Injectable, signal } from "@angular/core";
-import { Field, FieldType, Model, Section, SelectedSection } from "../domain/dynamic-form-model";
+import { Field, FieldType, Model, Section, SelectedSection, TypeInfo } from "../domain/dynamic-form-model";
 import { IdGenerationService } from "./id-generation.service";
 import { cloneDeep } from "lodash";
 
@@ -243,8 +243,15 @@ export class FormBuilderService {
   setFieldType(type: FieldType) {
     this.markEdited();
     this._currentField.update(field => {
-      if (field)
+      if (field) {
         field.typeInfo.type = type;
+        // the properties depend on the type (e.g. a pattern for url/email/phone, a length for text), so a type
+        // with a different kind of properties starts from its own defaults instead of keeping the old ones
+        const defaults = new TypeInfo(type).properties;
+        if (defaults?.constructor !== field.typeInfo.properties?.constructor) {
+          field.typeInfo.properties = defaults;
+        }
+      }
       return field;
     });
   }

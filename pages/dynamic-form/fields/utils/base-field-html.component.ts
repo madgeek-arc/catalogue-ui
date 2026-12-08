@@ -98,15 +98,15 @@ export class BaseFieldHtmlComponent implements OnInit, OnChanges {
     }
 
     if (changes['fieldData']) {
-      if (this.fieldData.form.mandatory)
-        this.label.set(this.appendAsterisk(this.fieldData.label.text));
-      else
-        this.label.set(this.fieldData.label.text);
+      const text = this.fieldData.label?.text ?? '';
+      this.label.set(this.fieldData.form?.mandatory ? this.appendAsterisk(text) : text);
     }
   }
 
   appendAsterisk(content: string): string {
     const closingTag = '</p>';
+
+    if (!content) return ' (*)';
 
     if (content.trim().endsWith(closingTag)) // Insert (*) before the </p>
       return content.replace(/<\/p>\s*$/, ' (*)</p>');

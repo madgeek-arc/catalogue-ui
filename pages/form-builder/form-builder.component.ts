@@ -71,6 +71,8 @@ export class FormBuilderComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('modalJson') jsonModalElement!: ElementRef;
 
   customActions = input<boolean>(false);
+  // when true the model keeps its single top-level section: no add/delete section controls
+  singleSection = input<boolean>(false);
   backDestination = input<string | null>(null);
   saveAction = output<Model>();
 
@@ -111,7 +113,8 @@ export class FormBuilderComponent implements OnInit, AfterViewInit, OnDestroy {
     //   this.editMode = false;
     // } else {
 
-    if (!this.fbService.model()) {
+    // with customActions the host component loads the model itself (its route id is not a model id)
+    if (!this.fbService.model() && !this.customActions()) {
       this.route.paramMap
         .pipe(
           map((params) => params.get('id')),
@@ -196,7 +199,14 @@ export class FormBuilderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // Selecting a top tab (chapter): jump straight into its first subsection when it has one, otherwise fall back to the chapter settings view.
+  // Clicking the tab of the chapter that is already selected opens its chapter settings, which would otherwise be
+  // unreachable once the chapter has a subsection. In single-section mode the tab always opens them.
   selectChapter(chapter: any) {
+    // with a single section there is no other tab to switch to, so the tab is the way to its settings
+    if (chapter && (this.singleSection() || this.fbService.currentSection()?.id === chapter.id)) {
+      this.fbService.setCurrentSelection({chapter, section: null, field: null, sideMenuSettingsType: 'chapter'});
+      return;
+    }
     const firstSub = chapter?.subSections?.[0] ?? null;
     this.fbService.setCurrentSelection({
       chapter,
