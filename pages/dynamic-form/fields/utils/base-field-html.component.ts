@@ -7,15 +7,17 @@ import {
   OnChanges,
   OnInit,
   Output,
-  SimpleChanges
+  SimpleChanges,
+  ChangeDetectionStrategy,
+  signal
 } from "@angular/core";
 import { Field } from "../../../../domain/dynamic-form-model";
 import { FormsModule, ReactiveFormsModule, UntypedFormGroup } from "@angular/forms";
 import { NgClass } from "@angular/common";
 import { SafeUrlPipe } from "../../../../shared/pipes/safeUrlPipe";
 import {
-  CatalogueUiReusableComponentsModule
-} from "../../../../shared/reusable-components/catalogue-ui-reusable-components.module";
+  ReadMoreTextComponent
+} from "../../../../shared/reusable-components/read-more.component";
 import { CommentAnchorDirective } from "../../../../shared/directives/comment-anchor.directive";
 import { CommentingWebsocketService } from "../../../../services/commenting-websocket.service";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
@@ -24,12 +26,13 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
   selector: 'app-base-field-html',
   standalone: true,
   templateUrl: './base-field-html.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     NgClass,
     SafeUrlPipe,
     CommentAnchorDirective,
-    CatalogueUiReusableComponentsModule,
+    ReadMoreTextComponent,
     FormsModule
   ]
 })
@@ -48,7 +51,7 @@ export class BaseFieldHtmlComponent implements OnInit, OnChanges {
 
   @Output() emitPush: EventEmitter<void> = new EventEmitter();
 
-  label: string = '';
+  label = signal('');
   comment: string = '';
   position: string | null = null;
   hasComment: boolean = false;
@@ -63,11 +66,11 @@ export class BaseFieldHtmlComponent implements OnInit, OnChanges {
 
         if (value.some((item) => item.fieldId === this.fieldData.id)) {
           this.hasComment = true;
-          this.label = this.highlight();
+          this.label.set(this.highlight());
         } else {
           this.hasComment = false;
-          if (this.label)
-            this.label = this.removeHighlight();
+          if (this.label())
+            this.label.set(this.removeHighlight());
         }
       }
     });
@@ -78,10 +81,10 @@ export class BaseFieldHtmlComponent implements OnInit, OnChanges {
           return;
 
         if (value === this.fieldData.id) {
-          this.label = this.strongHighlightToggle(true);
+          this.label.set(this.strongHighlightToggle(true));
           this.commentFocused = true;
         } else {
-          this.label = this.strongHighlightToggle(false);
+          this.label.set(this.strongHighlightToggle(false));
           this.commentFocused = false;
         }
       }
@@ -96,7 +99,7 @@ export class BaseFieldHtmlComponent implements OnInit, OnChanges {
 
     if (changes['fieldData']) {
       const text = this.fieldData.label?.text ?? '';
-      this.label = this.fieldData.form?.mandatory ? this.appendAsterisk(text) : text;
+      this.label.set(this.fieldData.form?.mandatory ? this.appendAsterisk(text) : text);
     }
   }
 
@@ -112,36 +115,36 @@ export class BaseFieldHtmlComponent implements OnInit, OnChanges {
   }
 
   removeHighlight() {
-    if (this.label.includes('label-highlight-strong')) {
-      return this.label.replace(/<span class="label-highlight-strong">(.*?)<\/span>/g, '$1');
-    } else if (this.label.includes('label-highlight')) {
-      return this.label.replace(/<span class="label-highlight">(.*?)<\/span>/g, '$1');
+    if (this.label().includes('label-highlight-strong')) {
+      return this.label().replace(/<span class="label-highlight-strong">(.*?)<\/span>/g, '$1');
+    } else if (this.label().includes('label-highlight')) {
+      return this.label().replace(/<span class="label-highlight">(.*?)<\/span>/g, '$1');
     }
-    return this.label;
+    return this.label();
   }
 
   highlight() {
-    if (this.label.includes('label-highlight'))
-      return this.label;
+    if (this.label().includes('label-highlight'))
+      return this.label();
 
     const openingTag = '<p>';
     const closingTag = '</p>';
-    if (this.label.trim().startsWith(openingTag)) {
-      let tmp = this.label.replace(openingTag, `${openingTag}<span class="label-highlight">`);
+    if (this.label().trim().startsWith(openingTag)) {
+      let tmp = this.label().replace(openingTag, `${openingTag}<span class="label-highlight">`);
       return tmp.replace(closingTag, `</span>${closingTag}`);
     } else {
-      return `<span class="label-highlight">${this.label}</span>`;
+      return `<span class="label-highlight">${this.label()}</span>`;
     }
   }
 
   strongHighlightToggle(strong: boolean) {
     if (strong) {
       if (this.commentFocused)
-        return this.label;
+        return this.label();
 
-      return this.label.replace('label-highlight', 'label-highlight-strong');
+      return this.label().replace('label-highlight', 'label-highlight-strong');
     } else
-      return this.label?.replace('label-highlight-strong', 'label-highlight');
+      return this.label()?.replace('label-highlight-strong', 'label-highlight');
   }
 
   push() {

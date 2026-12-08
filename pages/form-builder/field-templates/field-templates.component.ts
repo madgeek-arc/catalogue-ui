@@ -1,13 +1,12 @@
-import { Component, effect, ElementRef, inject, input, ViewChild } from "@angular/core";
+import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, input, ViewChild } from "@angular/core";
 import { Field, FieldType, IdLabel, TextProperties } from "../../../domain/dynamic-form-model";
-import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import { CommonModule } from "@angular/common";
-import { CKEditorModule } from "@ckeditor/ckeditor5-angular";
+import { RichTextEditorComponent } from "../../../shared/reusable-components/rich-text-editor/rich-text-editor.component";
 import {
-  CatalogueUiReusableComponentsModule
-} from "../../../shared/reusable-components/catalogue-ui-reusable-components.module";
+  ReadMoreTextComponent
+} from "../../../shared/reusable-components/read-more.component";
 import { SafeUrlPipe } from "../../../shared/pipes/safeUrlPipe";
-import { FormBuilderService } from "../../../services/form-builder.service";
+import { FormBuilderService, refreshOnBuilderEdits } from "../../../services/form-builder.service";
 import { FormsModule } from "@angular/forms";
 import { MatCalendar } from "@angular/material/datepicker";
 import { provideNativeDateAdapter } from "@angular/material/core";
@@ -15,13 +14,14 @@ import UIkit from "uikit";
 
 @Component(({
   selector: 'app-field-templates',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   templateUrl: './field-templates.component.html',
   styleUrl: '../../../assets/theme/form-builder.component.less',
   imports: [
     CommonModule,
-    CKEditorModule,
-    CatalogueUiReusableComponentsModule,
+    RichTextEditorComponent,
+    ReadMoreTextComponent,
     SafeUrlPipe,
     FormsModule,
     MatCalendar,
@@ -38,8 +38,6 @@ export class FieldTemplatesComponent {
 
   field =  input<Field>();
 
-  public editor = ClassicEditor;
-
   sameLabelValue: boolean = true;
   option: IdLabel = {id: '', label: ''};
   checkboxLabel: string | null = null;
@@ -47,6 +45,7 @@ export class FieldTemplatesComponent {
   message: string | null = null;
 
   constructor() {
+    refreshOnBuilderEdits();
     effect(() => {
       const id = this.fbService.currentField()?.id;
 

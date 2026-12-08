@@ -47,7 +47,11 @@
           </span>
         </div>
         <div class="fb-meta-sub">
-          {{ sectionsCount() }} sections · {{ subsectionsCount() }} subsections · {{ fieldsCount() }} fields
+          @if (sectionsCount() > 1) {
+            {{ sectionsCount() }} sections ·
+          }
+          {{ subsectionsCount() }} {{ subsectionsCount() === 1 ? 'subsection' : 'subsections' }} ·
+          {{ fieldsCount() }} {{ fieldsCount() === 1 ? 'field' : 'fields' }}
           @if (fbService.model()?.submissionStartAt || fbService.model()?.submissionCloseAt) {
             · {{ fbService.model()?.submissionStartAt }} → {{ fbService.model()?.submissionCloseAt }}
           }
@@ -214,7 +218,7 @@
           <app-survey [model]="fbService.model()" [freeView]="true" [enableWebsocket]="false" [enableCommenting]="false">
             <div class="uk-grid form-top-section">
               <h5 class="uk-width-1-1 uk-margin-bottom">{{ fbService.model()?.name }}</h5>
-              <p class="uk-margin-bottom" [innerHTML]="fbService.model()?.notice"></p>
+              <p class="uk-margin-bottom" [innerHTML]="$safeNavigationMigration(fbService.model()?.notice)"></p>
             </div>
             <div class="form-action-bar titleAndActionsBar uk-flex uk-flex-right" style="min-height: 40px"></div>
 

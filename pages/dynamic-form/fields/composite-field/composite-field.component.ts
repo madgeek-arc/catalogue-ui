@@ -1,15 +1,33 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output } from "@angular/core";
+import { ChangeDetectorRef, Component, DestroyRef, EventEmitter, forwardRef, inject, Input, OnInit, Output, ChangeDetectionStrategy, signal } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Field, HandleBitSet } from "../../../../domain/dynamic-form-model";
 import {
   AbstractControl,
   FormArray,
   FormGroup,
   FormGroupDirective,
+  FormsModule,
+  ReactiveFormsModule,
   UntypedFormArray,
   UntypedFormGroup
 } from "@angular/forms";
 import { FormControlService } from "../../../../services/form-control.service";
 import { WebsocketService } from "../../../../services/websocket.service";
+import { BaseFieldHtmlComponent } from "../utils/base-field-html.component";
+import { SortableDirective } from "../../../../shared/directives/sortable.directive";
+import { NgClass } from "@angular/common";
+import { ChooseOneComponent } from "../choose-one-composite/choose-one.component";
+import { SelectFieldComponent } from "../dropdown-field/select-field/select-field.component";
+import { VocabularyFieldComponent } from "../dropdown-field/vocabulary-field/vocabulary-field.component";
+import { StringFieldComponent } from "../string-field/string-field.component";
+import { NumberFieldComponent } from "../number-field/number-field.component";
+import { BooleanFieldComponent } from "../boolean-field/boolean-field.component";
+import { CheckboxFieldComponent } from "../checkbox-field/checkbox-field.component";
+import { LargeTextFieldComponent } from "../large-text-field/large-text-field.component";
+import { RadioButtonFieldComponent } from "../radio-button-field/radio-button-field.component";
+import { RichTextFieldComponent } from "../rich-text-field/rich-text-field.component";
+import { DateFieldComponent } from "../date-field/date-field.component";
+import { ScaleFieldComponent } from "../scale-field/scale-field.component";
 
 interface PositionChange {
   oldIndex: number;
@@ -18,13 +36,36 @@ interface PositionChange {
 }
 
 @Component({
-  selector: 'app-composite-field',
-  templateUrl: './composite-field.component.html',
-  standalone: false
+    selector: 'app-composite-field',
+    templateUrl: './composite-field.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [
+        FormsModule,
+        ReactiveFormsModule,
+        BaseFieldHtmlComponent,
+        SortableDirective,
+        NgClass,
+        forwardRef(() => ChooseOneComponent),
+        SelectFieldComponent,
+        VocabularyFieldComponent,
+        StringFieldComponent,
+        NumberFieldComponent,
+        BooleanFieldComponent,
+        CheckboxFieldComponent,
+        LargeTextFieldComponent,
+        RadioButtonFieldComponent,
+        RichTextFieldComponent,
+        DateFieldComponent,
+        ScaleFieldComponent
+    ]
 })
 
 export class CompositeFieldComponent implements OnInit {
   private wsService = inject(WebsocketService);
+  private rootFormGroup = inject(FormGroupDirective);
+  private formService = inject(FormControlService);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   @Input() fieldData: Field;
   @Input() vocabularies: Map<string, object[]>;
@@ -39,10 +80,8 @@ export class CompositeFieldComponent implements OnInit {
   @Output() handleBitSetsOfComposite = new EventEmitter<HandleBitSet>();
 
   form: UntypedFormGroup;
-  hideField: boolean = null;
+  hideField = signal<boolean | null>(null);
   inputId!: string;
-
-  constructor(private rootFormGroup: FormGroupDirective, private formService: FormControlService) {}
 
   ngOnInit() {
     if (this.position !== null) {
@@ -53,6 +92,9 @@ export class CompositeFieldComponent implements OnInit {
 
     // console.log(this.form);
     this.inputId = this.getPath(this.form).join('.');
+    // The template reads the group's state (validity, dirty, array length), which also changes from outside this
+    // component: validation, the read-only disable, other users' edits. Refresh on every event of the group.
+    this.form.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.cdr.markForCheck());
     if(this.fieldData.form.dependsOn) { // specific changes for composite field, maybe revise it
       this.enableDisableField(this.rootFormGroup.form.get(this.fieldData.form.dependsOn.name).value);
 
@@ -203,13 +245,13 @@ export class CompositeFieldComponent implements OnInit {
     // console.log(value);
     if (value === 'Applicable' || value === 'Yes') {
       this.form.enable();
-      this.hideField = false;
+      this.hideField.set(false);
       this.fieldData.form.display.visible = true;
 
     } else {
       this.form.disable();
       this.form.reset();
-      this.hideField = true;
+      this.hideField.set(true);
       this.fieldData.form.display.visible = false;
       // maybe add this if the remaining empty fields are a problem
       // (this.formControl as unknown as FormArray).clear();

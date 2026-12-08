@@ -1,19 +1,25 @@
-import { Component, inject, Input, OnChanges, SimpleChanges } from "@angular/core";
+import { Component, inject, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import {UntypedFormArray, UntypedFormBuilder, UntypedFormGroup} from "@angular/forms";
 import {Field, Model, Section} from "../../../../domain/dynamic-form-model";
 import {FormControlService} from "../../../../services/form-control.service";
+import { NgClass } from "@angular/common";
+import { CompareChapterComponent } from "../chapters/compare-chapter.component";
 
 @Component({
     selector: 'app-compare-surveys',
     templateUrl: 'compare-surveys.component.html',
     styleUrls: ['../../../../assets/theme/form-builder.component.less'],
     providers: [FormControlService],
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [NgClass, CompareChapterComponent]
 })
 
 export class CompareSurveysComponent implements OnChanges{
 
   private fb = inject(UntypedFormBuilder);
+  private formControlService = inject(FormControlService);
+
+  protected String = String;
 
   @Input() payloadA: any = null;
   @Input() payloadB: any = null;
@@ -29,9 +35,6 @@ export class CompareSurveysComponent implements OnChanges{
 
   formA = this.fb.group({});
   formB = this.fb.group({});
-
-  constructor(private formControlService: FormControlService) {
-  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (this.model && this.payloadA?.answer) {

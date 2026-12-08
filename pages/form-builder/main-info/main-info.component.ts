@@ -1,16 +1,15 @@
-import { Component, inject, input } from "@angular/core";
-import { CKEditorModule } from "@ckeditor/ckeditor5-angular";
+import { Component, inject, input, ChangeDetectionStrategy } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { FormBuilderService } from "../../../services/form-builder.service";
-import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
-import type { Editor } from '@ckeditor/ckeditor5-core';
+import { FormBuilderService, refreshOnBuilderEdits } from "../../../services/form-builder.service";
+import { RichTextEditorComponent } from "../../../shared/reusable-components/rich-text-editor/rich-text-editor.component";
 
 @Component({
   selector: 'app-main-info',
   standalone: true,
   templateUrl: './main-info.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CKEditorModule,
+    RichTextEditorComponent,
     FormsModule
   ]
 })
@@ -20,18 +19,7 @@ export class MainInfoComponent {
 
   hideNotice = input<boolean>(false);
 
-  public editor = ClassicEditor;
-
-  editors: Record<string, any> = {
-    descriptionEditor: ClassicEditor,
-    noticeEditor: ClassicEditor,
-  };
-
-  focusEditor(editor: string) {
-    const instance = this.editors[editor];
-
-    if (instance?.editorInstance) {
-      instance.editorInstance.editing.view.focus();
-    }
+  constructor() {
+    refreshOnBuilderEdits();
   }
 }

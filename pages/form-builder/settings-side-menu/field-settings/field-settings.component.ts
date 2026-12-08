@@ -1,19 +1,19 @@
-import { Component, computed, effect, inject, signal } from "@angular/core";
-import { CKEditorModule } from "@ckeditor/ckeditor5-angular";
+import { Component, computed, effect, inject, signal, ChangeDetectionStrategy } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Field } from "../../../../domain/dynamic-form-model";
-import { FormBuilderService } from "../../../../services/form-builder.service";
+import { FormBuilderService, refreshOnBuilderEdits } from "../../../../services/form-builder.service";
 import { NgLabelTemplateDirective, NgOptionTemplateDirective, NgSelectComponent } from "@ng-select/ng-select";
 import { stripHtml } from "../../../../shared/utils/utils";
-import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
+import { RichTextEditorComponent } from "../../../../shared/reusable-components/rich-text-editor/rich-text-editor.component";
 
 @Component({
   selector: 'app-field-settings',
   standalone: true,
   templateUrl: './field-settings.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
-    CKEditorModule,
+    RichTextEditorComponent,
     NgSelectComponent,
     NgLabelTemplateDirective,
     NgOptionTemplateDirective,
@@ -23,9 +23,11 @@ import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 export class FieldSettingsComponent {
 
   protected fbService = inject(FormBuilderService);
-  protected readonly stripHtml = stripHtml;
 
-  public editor = ClassicEditor;
+  constructor() {
+    refreshOnBuilderEdits();
+  }
+  protected readonly stripHtml = stripHtml;
 
   options = computed(() => {
     if (['string', 'largeText', 'richText', 'url', 'email', 'phone', 'date', 'number'].includes(this.fbService.currentField()?.typeInfo.type as string))

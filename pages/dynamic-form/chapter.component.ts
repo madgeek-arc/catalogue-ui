@@ -1,8 +1,11 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormControlService } from '../../services/form-control.service';
-import { UntypedFormArray } from '@angular/forms';
+import { UntypedFormArray, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Field, HandleBitSet, Section, Tab, Tabs } from '../../domain/dynamic-form-model';
 import BitSet from "bitset";
+import { NgStyle, NgClass } from '@angular/common';
+import { DynamicFormFieldsComponent } from './fields/dynamic-form-fields.component';
+import { CommentsPanelComponent } from './comments-pannel/comments-panel.component';
 
 type SectionComments = {
   sectionId: string;
@@ -13,7 +16,15 @@ type SectionComments = {
     selector: 'app-chapter',
     templateUrl: './chapter.component.html',
     providers: [FormControlService],
-    standalone: false,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [
+        NgStyle,
+        NgClass,
+        FormsModule,
+        ReactiveFormsModule,
+        DynamicFormFieldsComponent,
+        CommentsPanelComponent
+    ],
     // Hide the card wrapper of a top-level field whose content is entirely hidden (e.g. by 'dependsOn'),
     // otherwise an empty box is left behind.
     styles: [`:host ::ng-deep .field-card:has(.reference-item.uk-hidden):not(:has(.reference-item:not(.uk-hidden))) { display: none; }`]

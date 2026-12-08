@@ -1,11 +1,13 @@
-import {Component, Input, OnInit} from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, Input, OnInit } from "@angular/core";
 import {Field} from "../../../../domain/dynamic-form-model";
-import {UntypedFormGroup, FormGroupDirective} from "@angular/forms";
+import { UntypedFormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from "@angular/forms";
+import { NgClass } from "@angular/common";
 
 @Component({
     selector: 'app-radio-grid',
     templateUrl: './radio-grid-field.component.html',
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [FormsModule, ReactiveFormsModule, NgClass]
 })
 
 export class RadioGridFieldComponent implements OnInit {
@@ -15,8 +17,7 @@ export class RadioGridFieldComponent implements OnInit {
   hideField: boolean = null;
 
 
-  constructor(private rootFormGroup: FormGroupDirective) {
-  }
+  private rootFormGroup = inject(FormGroupDirective);
 
   ngOnInit() {
     this.form = this.rootFormGroup.control;

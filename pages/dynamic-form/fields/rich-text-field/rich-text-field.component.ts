@@ -1,21 +1,23 @@
-import { Component, EventEmitter, OnChanges, OnInit, Output, SimpleChanges } from "@angular/core";
+import { Component, EventEmitter, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import { Field, HandleBitSet } from "../../../../domain/dynamic-form-model";
 import { BaseFieldComponent } from "../utils/base-field.component";
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
-import editor from "@ckeditor/ckeditor5-build-classic";
+import { FormsModule, ReactiveFormsModule } from "@angular/forms";
+import { BaseFieldHtmlComponent } from "../utils/base-field-html.component";
+import { NgClass } from "@angular/common";
+import { SortableDirective } from "../../../../shared/directives/sortable.directive";
+import { RichTextEditorComponent } from "../../../../shared/reusable-components/rich-text-editor/rich-text-editor.component";
 
 @Component({
     selector: 'app-rich-text-field',
     templateUrl: './rich-text-field.component.html',
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [FormsModule, ReactiveFormsModule, BaseFieldHtmlComponent, NgClass, SortableDirective, RichTextEditorComponent]
 })
 
 export class RichTextFieldComponent extends BaseFieldComponent implements OnInit, OnChanges {
 
   @Output() handleBitSets = new EventEmitter<Field>();
   @Output() handleBitSetsOfComposite = new EventEmitter<HandleBitSet>();
-
-  public editor = ClassicEditor;
 
   ngOnChanges(changes: SimpleChanges) {
     // console.log(changes);

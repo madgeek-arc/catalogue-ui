@@ -10,7 +10,8 @@ import {
   OnInit,
   output,
   signal,
-  ViewChild
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -26,7 +27,7 @@ import { SettingsSideMenuComponent } from './settings-side-menu/settings-side-me
 import { FieldTemplatesComponent } from './field-templates/field-templates.component';
 import { SideMenuComponent } from './side-menu/side-menu.component';
 import { MainInfoComponent } from './main-info/main-info.component';
-import { DynamicFormModule } from '../dynamic-form/dynamic-form.module';
+import { SurveyComponent } from '../dynamic-form/survey.component';
 import { WebsocketService } from '../../services/websocket.service';
 import UIkit from 'uikit';
 import UIkitModalElement = UIkit.UIkitModalElement;
@@ -37,6 +38,14 @@ import UIkitModalElement = UIkit.UIkitModalElement;
   templateUrl: 'form-builder.component.html',
   styleUrls: ['../../assets/theme/form-builder.component.less'],
   providers: [WebsocketService],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  // Every edit inside the builder starts with one of these events; see FormBuilderService.markEdited.
+  host: {
+    '(input)': 'fbService.markEdited()',
+    '(change)': 'fbService.markEdited()',
+    '(click)': 'fbService.markEdited()',
+    '(keyup)': 'fbService.markEdited()',
+  },
   imports: [
     NgClass,
     NgStyle,
@@ -46,7 +55,7 @@ import UIkitModalElement = UIkit.UIkitModalElement;
     FieldTemplatesComponent,
     SettingsSideMenuComponent,
     JsonPipe,
-    DynamicFormModule,
+    SurveyComponent,
   ],
 })
 export class FormBuilderComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -163,7 +172,7 @@ export class FormBuilderComponent implements OnInit, AfterViewInit, OnDestroy {
   saveModel() {
     if (!this.fbService.model()) return;
 
-    if (this.customActions) this.saveAction.emit(this.fbService.model());
+    if (this.customActions()) this.saveAction.emit(this.fbService.model());
     else
       this.catalogueService.saveModel(this.fbService.model(), this.editMode).subscribe({
         next: () => {
