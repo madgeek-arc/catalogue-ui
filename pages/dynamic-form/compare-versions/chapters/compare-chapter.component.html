@@ -72,7 +72,7 @@
                       <h6 class="uk-margin-remove-bottom">{{ group.name ?? 'Untitled Section' }}
                         <span class="uk-text-muted uk-text-small">{{ group.fields?.length ?? 0 }} fields</span>
                       </h6>
-                      <p [innerHTML]="group.description" class="uk-text-light uk-margin-remove-top"></p>
+                      <p [innerHTML]="group.description" class="uk-text-light uk-margin-remove-top uk-margin-remove-bottom uk-margin-remove-last-child"></p>
                     </div>
                     @for (fieldsData of group.fields; track fieldsData.id) {
                       @if (!fieldsData.deprecated) {

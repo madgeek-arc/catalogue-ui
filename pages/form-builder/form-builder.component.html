@@ -111,7 +111,7 @@
               <h6 class="uk-margin-remove-bottom">{{ fbService.currentSubsection().name ?? 'Untitled Subsection' }}
                 <span class="uk-text-muted uk-text-small">{{ fbService.currentSubsection().fields?.length ?? 0 }} fields</span>
               </h6>
-              <p [innerHTML]="fbService.currentSubsection().description" class="uk-text-light uk-margin-remove-top"></p>
+              <p [innerHTML]="fbService.currentSubsection().description" class="uk-text-light uk-margin-remove-top uk-margin-remove-bottom uk-margin-remove-last-child"></p>
             </div>
 
             @for (field of fbService.currentSubsection().fields; track field.id; let i = $index) {
