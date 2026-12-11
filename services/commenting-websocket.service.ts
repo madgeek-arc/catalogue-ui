@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { APP_ENV, WsTopicsConfig } from "../config/app-env.token";
 import { formatTopic } from '../shared/utils/ws-topics.util';
 import { loadWebsocketScripts } from '../shared/utils/script-loader.util';
+import { WsReconnect } from '../shared/utils/ws-reconnect.util';
 
 declare var SockJS: any;
 declare var Stomp: any;
@@ -49,17 +50,15 @@ export class CommentingWebsocketService {
   private readonly topics = { ...DEFAULT_TOPICS, ...this.environment.WS_TOPICS };
   private readonly type = DEFAULT_TYPE;
   private surveyAnswerId: string | null = null;
-  private dropConnection = false;
+  private readonly reconnect = new WsReconnect(this.url, 'comments');
   threadSubject: BehaviorSubject<Thread[]> = new BehaviorSubject<Thread[]>([]);
   focusedField: Subject<string> = new Subject();
 
   stompClient: Promise<typeof Stomp> | undefined;
 
-  count = 0;
-
   initializeWebSocketConnection(sa_id: string | null = null) {
     const that = this;
-    this.dropConnection = false;
+    const attempt = this.reconnect.begin();
     this.surveyAnswerId = sa_id;
 
     this.getSAComments();
@@ -69,7 +68,7 @@ export class CommentingWebsocketService {
       let stomp = Stomp.over(ws);
       stomp.debug = null;
       stomp.connect({ 'X-XSRF-TOKEN': this.xsrf.getToken() }, function () {
-        that.count = 0;
+        that.reconnect.connected();
         console.log('[comments] STOMP: Connected');
         stomp.subscribe(formatTopic(that.topics.comments, {type: that.type, id: that.surveyAnswerId ?? ''}), (message: IMessage) => {
           console.log(message);
@@ -85,16 +84,8 @@ export class CommentingWebsocketService {
             that.threadDeleted(JSON.parse(message.body))
         })
         resolve(stomp);
-      }, function () {
-        if (that.dropConnection) return;
-        let timeout = 1000;
-        // Retry every second for ~2 minutes before backing off to a 10s cadence.
-        that.count > 120 ? timeout = 10_000 : that.count++ ;
-        setTimeout( () => {
-          // stomp.close();
-          that.initializeWebSocketConnection(that.surveyAnswerId);
-        }, timeout);
-        console.log('[comments] STOMP: Reconnecting...'+ that.count);
+      }, function (error: unknown) {
+        that.reconnect.lost(attempt, () => that.initializeWebSocketConnection(sa_id), error);
       });
     }));
   }
@@ -164,7 +155,7 @@ export class CommentingWebsocketService {
   }
 
   closeWs() {
-    this.dropConnection = true;
+    this.reconnect.stop();
     this.stompClient?.then(client => client.ws.close());
   }
 

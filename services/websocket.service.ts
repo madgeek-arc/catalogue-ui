@@ -4,6 +4,7 @@ import { HttpXsrfTokenExtractor } from "@angular/common/http";
 import { APP_ENV, WsTopicsConfig } from '../config/app-env.token';
 import { formatTopic } from '../shared/utils/ws-topics.util';
 import { loadWebsocketScripts } from '../shared/utils/script-loader.util';
+import { WsReconnect } from '../shared/utils/ws-reconnect.util';
 
 declare var SockJS;
 declare var Stomp;
@@ -50,7 +51,7 @@ export class WebsocketService {
 
   private surveyAnswerId: string | null = null;
   private type: string | null = null;
-  private dropConnection = false;
+  private reconnect = new WsReconnect(this.URL, 'active-users');
   private userSessionId: string | null = null;
   private ws: any;
   private stompClient: Promise<typeof Stomp>;
@@ -61,12 +62,11 @@ export class WebsocketService {
   edit: Subject<Revision> = new Subject<Revision>();
   editDenied: Subject<string> = new Subject<string>();
 
-  count = 0;
-
   initializeWebSocketConnection(id: string, resourceType: string) {
     const that = this;
 
-    this.dropConnection = false;
+    const attempt = this.reconnect.begin();
+    const connectAgain = () => that.initializeWebSocketConnection(id, resourceType);
     this.surveyAnswerId = id;
     this.type = resourceType;
 
@@ -78,7 +78,7 @@ export class WebsocketService {
 
       stomp.debug = null;
       stomp.connect({ 'X-XSRF-TOKEN': this.xsrf.getToken() }, function (frame) {
-        that.count = 0;
+        that.reconnect.connected();
         console.log('[active-users] STOMP: Connected');
         stomp.subscribe(formatTopic(that.topics.activeUsers, {type: that.type ?? '', id: that.surveyAnswerId ?? ''}), (message) => {
           if (message.body) {
@@ -108,28 +108,13 @@ export class WebsocketService {
         }
         resolve(stomp);
       }, function (error) {
-        if (that.dropConnection) return;
-        let timeout = 1000;
-        // Retry every second for ~2 minutes before backing off to a 10s cadence.
-        that.count > 120 ? timeout = 10000 : that.count++ ;
-        setTimeout( () => {
-          // stomp.close();
-          that.initializeWebSocketConnection(that.surveyAnswerId, that.type)
-        }, timeout);
-        console.log('[active-users] STOMP: Reconnecting...'+ that.count);
+        that.reconnect.lost(attempt, connectAgain, error);
       });
     }));
 
     this.stompClient.then(client => client.ws.onclose = (event) => {
       this.activeUsers.next(null);
-      if (this.dropConnection) return;
-      let timeout = 1000;
-      // Retry every second for ~2 minutes before backing off to a 10s cadence.
-      that.count > 120 ? timeout = 10000 : that.count++ ;
-      setTimeout( () => {
-        that.initializeWebSocketConnection(that.surveyAnswerId, that.type);
-      }, timeout);
-      console.log('[active-users] STOMP: Reconnecting...'+ that.count);
+      that.reconnect.lost(attempt, connectAgain);
     });
   };
 
@@ -152,7 +137,7 @@ export class WebsocketService {
   }
 
   closeWs() {
-    this.dropConnection = true;
+    this.reconnect.stop();
     this.stompClient?.then(client => client.ws.close());
   }
 
