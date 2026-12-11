@@ -1,8 +1,9 @@
-import { Component, inject, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
+import { Component, inject, Injector, Input, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import {UntypedFormArray, UntypedFormBuilder, UntypedFormGroup} from "@angular/forms";
 import {Field, Model, Section} from "../../../../domain/dynamic-form-model";
 import {FormControlService} from "../../../../services/form-control.service";
 import { NgClass } from "@angular/common";
+import { StagedRendering } from "../../../../shared/utils/staged-rendering";
 import { CompareChapterComponent } from "../chapters/compare-chapter.component";
 
 @Component({
@@ -14,12 +15,13 @@ import { CompareChapterComponent } from "../chapters/compare-chapter.component";
     imports: [NgClass, CompareChapterComponent]
 })
 
-export class CompareSurveysComponent implements OnChanges{
+export class CompareSurveysComponent implements OnChanges, OnDestroy {
 
   private fb = inject(UntypedFormBuilder);
   private formControlService = inject(FormControlService);
 
   protected String = String;
+  protected readonly staged = new StagedRendering(inject(Injector));
 
   @Input() payloadA: any = null;
   @Input() payloadB: any = null;
@@ -45,10 +47,26 @@ export class CompareSurveysComponent implements OnChanges{
         this.patchForm(this.formB, this.payloadB.answer);
       }
       this.ready = true;
+      this.renderChapters();
     } else {
+      this.staged.reset();
       this.formA = this.fb.group({});
       this.formB = this.fb.group({});
     }
+  }
+
+  private renderChapters() {
+    this.staged.start(this.model.sections.map(section => section.subSections?.length ?? 0), () => {
+      // Fields enable their controls when they are created, so the forms are disabled last
+      for (const form of [this.formA, this.formB]) {
+        form.disable();
+        form.markAsUntouched();
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.staged.stop();
   }
 
   createForm(form: UntypedFormGroup) {
@@ -72,10 +90,6 @@ export class CompareSurveysComponent implements OnChanges{
         this.prepareForm(form, payload[this.model.sections[i].name], this.model.sections[i].subSections);
     }
     form.patchValue(payload);
-    setTimeout(() => {
-      form.disable();
-      form.markAsUntouched();
-    }, 2000);
   }
 
   getFormGroup(form: UntypedFormGroup, sectionIndex: number): UntypedFormGroup {

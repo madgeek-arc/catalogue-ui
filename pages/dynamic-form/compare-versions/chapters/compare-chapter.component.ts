@@ -25,6 +25,8 @@ export class CompareChapterComponent implements OnChanges {
   @Input() subVocabularies: Map<string, object[]> = null;
   @Input() chapterIndex: number = 0;
   @Input() sectionsCount: number = 1;
+  /** How many subsections to render. The others show a loader. */
+  @Input() renderedSubSections: number = Infinity;
 
   protected String = String;
 

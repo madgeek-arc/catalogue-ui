@@ -12,14 +12,14 @@ function textField(name: string): Field {
   return field;
 }
 
-/** A chapter whose second field only applies when the first one is 'Yes'. */
+/** A chapter with two subsections. The field of the second only applies when the one of the first is 'Yes'. */
 function chapter(index: number): Section {
   const dependent = textField(`details${index}`);
   dependent.form.dependsOn = {name: `question${index}`, value: ['Yes']} as any;
-  const fields = [textField(`question${index}`), dependent];
   const required = {topLevel: 0, total: 0};
-  const subSection = {id: `sub${index}`, name: `Sub ${index}`, order: 0, subSections: null, fields, required} as unknown as Section;
-  return {id: `chapter${index}`, name: `Chapter ${index}`, order: index, subSections: [subSection], fields: null, required} as unknown as Section;
+  const subSections = [textField(`question${index}`), dependent].map((field, i) =>
+    ({id: `sub${index}-${i}`, name: `Sub ${index}-${i}`, order: i, subSections: null, fields: [field], required}));
+  return {id: `chapter${index}`, name: `Chapter ${index}`, order: index, subSections, fields: null, required} as unknown as Section;
 }
 
 /** UIkit attaches itself to the rendered markup and needs the observers jsdom lacks. */
@@ -33,6 +33,8 @@ describe('SurveyComponent', () => {
   let fixture: ComponentFixture<SurveyComponent>;
   let url: string;
   const chapters = () => fixture.nativeElement.querySelectorAll('app-chapter').length;
+  const fields = () => fixture.nativeElement.querySelectorAll('app-field').length;
+  const subSectionItems = () => fixture.nativeElement.querySelectorAll('[id^=side-tab-] > li').length;
   const items = () => fixture.nativeElement.querySelectorAll(`#${fixture.componentInstance.topTabsId} > li`).length;
 
   const create = () => {
@@ -61,13 +63,17 @@ describe('SurveyComponent', () => {
     });
   });
 
-  it('renders the first chapter at once and the others afterwards, keeping a tab for each', async () => {
+  it('renders the first subsection at once and the others afterwards, keeping a tab for each', async () => {
     create();
     expect(chapters()).toBe(1);
+    expect(fields()).toBe(1);
+    expect(subSectionItems()).toBe(2);
     expect(items()).toBe(3);
 
     await renderAll();
     expect(chapters()).toBe(3);
+    expect(fields()).toBe(6);
+    expect(subSectionItems()).toBe(6);
     expect(items()).toBe(3);
   });
 

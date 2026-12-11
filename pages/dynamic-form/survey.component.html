@@ -81,8 +81,8 @@
     <ul [id]="topTabsId" class="uk-switcher">
       @for (section of model.sections; let i = $index; track section) {
         <li>
-          @if (i < renderedChapters()) {
-            <app-chapter [form]="getFormGroup(i)" [readonly]="readonly" [validate]="validate"
+          @if (staged.renderedIn(i); as renderedSubSections) {
+            <app-chapter [renderedSubSections]="renderedSubSections" [form]="getFormGroup(i)" [readonly]="readonly" [validate]="validate"
                          [chapter]="model.sections[i]" [tabsHeader]="tabsHeader"
                          [fields]="model.sections[i].subSections ?? model.sections"
                          [chapterIndex]="i" [sectionsCount]="model.sections.length"

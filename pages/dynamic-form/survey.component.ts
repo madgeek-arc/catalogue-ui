@@ -1,5 +1,4 @@
 import {
-  afterNextRender,
   AfterViewInit,
   ChangeDetectorRef,
   Component,
@@ -33,6 +32,7 @@ import { cloneDeep, isEqual } from "lodash";
 import { CommentingWebsocketService } from "../../services/commenting-websocket.service";
 import * as UIkit from 'uikit';
 import { NgClass } from "@angular/common";
+import { StagedRendering } from "../../shared/utils/staged-rendering";
 import { ChapterComponent } from "./chapter.component";
 
 @Component({
@@ -54,7 +54,6 @@ export class SurveyComponent implements OnInit, OnChanges, OnDestroy, AfterViewI
   private router = inject(Router);
   private wsService = inject(WebsocketService);
   private cd = inject(ChangeDetectorRef);
-  private injector = inject(Injector);
   protected String = String;
 
   // Height of the sticky title/tabs/save-bar header, measured so the sidebar
@@ -99,14 +98,12 @@ export class SurveyComponent implements OnInit, OnChanges, OnDestroy, AfterViewI
   /** Every chapter has been rendered. */
   @Output() rendered = new EventEmitter<void>();
 
-  /** How many chapters are rendered. They are added one per task, so that a long survey does not block the page. */
-  protected renderedChapters = signal(0);
+  protected readonly staged = new StagedRendering(inject(Injector));
   /**
    * Whether every chapter is rendered. Fields enable, disable and reset their form controls when they are created, so
    * until then the form's value and validity are not final.
    */
-  readonly fullyRendered = signal(false);
-  private renderRun = 0;
+  readonly fullyRendered = this.staged.finished.asReadonly();
   private disableWhenRendered = false;
 
   chapterChangeMap = signal(new Map<string, boolean>());
@@ -334,28 +331,16 @@ export class SurveyComponent implements OnInit, OnChanges, OnDestroy, AfterViewI
     }
   }
 
-  /** Renders the first chapter, then the rest one at a time. Chapters that are already rendered stay. */
   private renderChapters() {
-    const run = ++this.renderRun;
-    this.fullyRendered.set(false);
-    this.renderedChapters.update(count => Math.max(count, 1));
-
-    const renderNext = () => {
-      if (run !== this.renderRun) return;
-      if (this.renderedChapters() < this.model.sections.length) {
-        this.renderedChapters.update(count => count + 1);
-        afterNextRender(() => setTimeout(renderNext), {injector: this.injector});
-        return;
-      }
+    const sizes = this.model.sections.map(section => (section.subSections ?? this.model.sections).length);
+    this.staged.start(sizes, () => {
       if (this.disableWhenRendered) {
         this.disableWhenRendered = false;
         this.form.disable();
         this.form.markAsUntouched();
       }
-      this.fullyRendered.set(true);
       this.rendered.emit();
-    };
-    afterNextRender(() => setTimeout(renderNext), {injector: this.injector});
+    });
   }
 
   ngAfterViewInit() {
@@ -377,7 +362,7 @@ export class SurveyComponent implements OnInit, OnChanges, OnDestroy, AfterViewI
   }
 
   ngOnDestroy() {
-    this.renderRun++;
+    this.staged.stop();
     clearTimeout(this.timeoutId);
     this.wsComments.closeWs();
     this.stickyHeaderResizeObserver?.disconnect();

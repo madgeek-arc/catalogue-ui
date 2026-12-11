@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormControlService } from '../../services/form-control.service';
 import { UntypedFormArray, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Field, HandleBitSet, Section, Tab, Tabs } from '../../domain/dynamic-form-model';
@@ -47,6 +47,8 @@ export class ChapterComponent implements OnChanges {
   // Height (px) of SurveyComponent's sticky header, so the sidebar's own
   // sticky offset sits right below it instead of overlapping it.
   @Input() stickyTopOffset: number = 20;
+  /** How many subsections to render. The others show a loader. */
+  @Input() renderedSubSections: number = Infinity;
 
   protected String = String;
 
@@ -66,8 +68,9 @@ export class ChapterComponent implements OnChanges {
   commentsPerSubSection: Map<string, number> = new Map();
 
 
-  ngOnChanges() {
-    if (this.fields) {
+  ngOnChanges(changes: SimpleChanges) {
+    const onlyRenderedSubSections = Object.keys(changes).every(input => input === 'renderedSubSections');
+    if (this.fields && !onlyRenderedSubSections) {
       this.initializations();
       this.ready = true
     }
