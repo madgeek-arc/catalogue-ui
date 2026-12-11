@@ -1,4 +1,4 @@
-import { inject, Injectable } from "@angular/core";
+import { inject, Injectable, signal } from "@angular/core";
 import { BehaviorSubject, Subject } from "rxjs";
 import { HttpXsrfTokenExtractor } from "@angular/common/http";
 import { APP_ENV, WsTopicsConfig } from '../config/app-env.token';
@@ -58,6 +58,8 @@ export class WebsocketService {
   // Remembered so it can be resent automatically on every reconnect, not just the first connect.
   private lastJoinAction: string | null = null;
 
+  /** The server refused the connection, so there are no active users or live edits. */
+  readonly refused = signal(false);
   activeUsers: BehaviorSubject<UserActivity[]> = new BehaviorSubject<UserActivity[]>(null);
   edit: Subject<Revision> = new Subject<Revision>();
   editDenied: Subject<string> = new Subject<string>();
@@ -67,6 +69,7 @@ export class WebsocketService {
 
     const attempt = this.reconnect.begin();
     const connectAgain = () => that.initializeWebSocketConnection(id, resourceType);
+    this.refused.set(false);
     this.surveyAnswerId = id;
     this.type = resourceType;
 
@@ -108,12 +111,15 @@ export class WebsocketService {
         }
         resolve(stomp);
       }, function (error) {
-        that.reconnect.lost(attempt, connectAgain, error);
+        if (that.reconnect.lost(attempt, connectAgain, error)) {
+          that.refused.set(true);
+          that.activeUsers.next([]);
+        }
       });
     }));
 
     this.stompClient.then(client => client.ws.onclose = (event) => {
-      this.activeUsers.next(null);
+      this.activeUsers.next(this.refused() ? [] : null);
       that.reconnect.lost(attempt, connectAgain);
     });
   };

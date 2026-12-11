@@ -31,15 +31,17 @@ export class WsReconnect {
    * Schedules a retry. One failure can be reported more than once (an ERROR frame, then the socket closing), so only
    * the first report of an attempt counts.
    *
+   * @returns whether the server refused the connection, which is then not retried
    * @param error what STOMP passed to its error callback: the ERROR frame, or a string when the connection was lost
    */
-  lost(attempt: number, connect: () => void, error?: unknown) {
-    if (attempt !== this.attempt) return;
+  lost(attempt: number, connect: () => void, error?: unknown): boolean {
+    if (attempt !== this.attempt) return false;
     const pending = ++this.attempt;
 
-    if ((error as { command?: string } | undefined)?.command === 'ERROR') {
-      console.warn(`[${this.label}] STOMP: Refused by the server, not reconnecting`);
-      return;
+    const frame = error as { command?: string; headers?: Record<string, string> } | undefined;
+    if (frame?.command === 'ERROR') {
+      console.warn(`[${this.label}] STOMP: Refused by the server, not reconnecting. Reason: ${frame.headers?.['message'] ?? 'unknown'}`);
+      return true;
     }
 
     const delay = this.failures >= FAST_RETRIES ? SLOW_DELAY : FAST_DELAY;
@@ -55,6 +57,7 @@ export class WsReconnect {
       }
       connect();
     }, delay);
+    return false;
   }
 
   /** SockJS reports a missing session like any lost connection, so the endpoint is asked directly. */

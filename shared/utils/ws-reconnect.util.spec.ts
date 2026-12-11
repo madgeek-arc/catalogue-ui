@@ -42,6 +42,18 @@ describe('WsReconnect', () => {
     expect(connect).not.toHaveBeenCalled();
   });
 
+  it('reports a refusal once and logs its reason', () => {
+    const attempt = reconnect.begin();
+
+    expect(reconnect.lost(attempt, connect, {...errorFrame, headers: {message: 'Access Denied'}})).toBe(true);
+    expect(reconnect.lost(attempt, connect)).toBe(false);
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('Access Denied'));
+  });
+
+  it('does not report a lost connection as a refusal', () => {
+    expect(reconnect.lost(reconnect.begin(), connect, 'Whoops! Lost connection')).toBe(false);
+  });
+
   it.each([
     {type: 'basic', status: 401},
     {type: 'basic', status: 403},
