@@ -21,7 +21,7 @@
           }
         </div>
 
-        @if (formControl.value !== null) {
+        @if (formControl.value !== null && !readonly && formControl.enabled) {
           <div class="uk-flex uk-flex-right uk-margin-small-top">
             <a class="uk-text-small" (click)="clearControl()">Clear selection</a>
           </div>
