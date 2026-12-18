@@ -76,7 +76,7 @@ describe('CompareSurveysComponent', () => {
     changed.answer['Chapter 1']['question1-1'] = 'b';
     create({ payloadA: payload('a'), payloadB: changed, entryA: entry, entryB: entry });
 
-    await vi.waitFor(() => expect(count('app-field')).toBe(8));
+    await vi.waitFor(() => expect(count('app-field')).toBe(2));
     expect(count('.diff-old')).toBe(1);
     expect(count('.diff-new')).toBe(1);
     expect(fixture.nativeElement.querySelector('.diff-new .diff-label').textContent).toContain('Edited');
@@ -90,7 +90,7 @@ describe('CompareSurveysComponent', () => {
     const newer = payload('a');
     newer.answer['Chapter 0']['question0-0'] = 'keep this new word';
     create({ payloadA: older, payloadB: newer, entryA: entry, entryB: entry });
-    await vi.waitFor(() => expect(count('app-field')).toBe(8));
+    await vi.waitFor(() => expect(count('app-field')).toBe(2));
 
     const element: HTMLElement = fixture.nativeElement;
     const texts = Array.from(element.querySelectorAll('.diff-text'), text => text.textContent);
@@ -100,30 +100,31 @@ describe('CompareSurveysComponent', () => {
     expect(element.querySelector('.diff-old .diff-text-added')).toBeNull();
   });
 
-  it('hides unchanged fields when only changes are shown', async () => {
+  it('starts with only the changes and shows every field when asked', async () => {
     const changed = payload('a');
     changed.answer['Chapter 0']['question0-0'] = 'b';
     create({ payloadA: payload('a'), payloadB: changed, entryA: entry, entryB: entry });
-    await vi.waitFor(() => expect(count('app-field')).toBe(8));
-
-    fixture.componentInstance.onlyChanges.set(true);
-    await fixture.whenStable();
+    await vi.waitFor(() => expect(fixture.componentInstance.formB.disabled).toBe(true));
     expect(count('app-field')).toBe(2);
+
+    fixture.componentInstance.onlyChanges.set(false);
+    await fixture.whenStable();
+    expect(count('app-field')).toBe(8);
   });
 
-  it('leaves descriptions out of a comparison unless asked for', async () => {
+  it('starts with descriptions and leaves them out when asked', async () => {
     const model = new Model();
     model.sections = [0, 1].map(chapter);
     model.sections[0].subSections[0].fields[0].form.description.text = 'Long instructions';
     const changed = payload('a');
     changed.answer['Chapter 0']['question0-0'] = 'b';
     create({ model, payloadA: payload('a'), payloadB: changed, entryA: entry, entryB: entry });
-    await vi.waitFor(() => expect(count('app-field')).toBe(8));
-    expect(fixture.nativeElement.textContent).not.toContain('Long instructions');
-
-    fixture.componentInstance.showDescriptions.set(true);
-    await fixture.whenStable();
+    await vi.waitFor(() => expect(count('app-field')).toBe(2));
     expect(count('.uk-form-description')).toBe(2);
+
+    fixture.componentInstance.showDescriptions.set(false);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).not.toContain('Long instructions');
   });
 
   it('keeps the label and description of an unchanged sub-field when only changes are shown', async () => {
@@ -143,18 +144,16 @@ describe('CompareSurveysComponent', () => {
     const newer = { answer: { C: { group: { question: 'yes', detail: 'b' } } } };
     create({ model, payloadA: older, payloadB: newer, entryA: entry, entryB: entry });
     await vi.waitFor(() => expect(count('app-field')).toBe(2));
-    fixture.componentInstance.onlyChanges.set(true);
-    await fixture.whenStable();
 
     const element: HTMLElement = fixture.nativeElement;
     expect(count('.diff-unchanged')).toBe(2);
     expect(element.querySelector('.diff-unchanged').textContent).toContain('The question');
-    expect(element.querySelector('.diff-unchanged input')).toBeNull();
-    expect(element.textContent).not.toContain('Long instructions');
-
-    fixture.componentInstance.showDescriptions.set(true);
-    await fixture.whenStable();
     expect(element.querySelector('.diff-unchanged').textContent).toContain('Long instructions');
+    expect(element.querySelector('.diff-unchanged input')).toBeNull();
+
+    fixture.componentInstance.showDescriptions.set(false);
+    await fixture.whenStable();
+    expect(element.textContent).not.toContain('Long instructions');
   });
 
   it('shows descriptions of a single version', async () => {

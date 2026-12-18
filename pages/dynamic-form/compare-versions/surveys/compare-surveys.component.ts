@@ -37,10 +37,10 @@ export class CompareSurveysComponent implements OnChanges, OnDestroy {
   ready = false;
   /** Differences between the two versions, when two are compared. */
   diff: AnswerDiff | null = null;
-  /** Whether unchanged fields are hidden. */
-  readonly onlyChanges = signal(false);
-  /** Whether descriptions are shown in a comparison, where they are left out by default. */
-  readonly showDescriptions = signal(false);
+  /** Whether unchanged fields are hidden. A comparison starts with them hidden. */
+  readonly onlyChanges = signal(true);
+  /** Whether descriptions are shown in a comparison. */
+  readonly showDescriptions = signal(true);
 
   formA = this.fb.group({});
   formB = this.fb.group({});
