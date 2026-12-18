@@ -159,6 +159,54 @@ ng-select .ng-clear {
   padding: 0 8px;
 }
 
+// Comparison of two versions: the older value is red, the newer green; a composite with changes inside is outlined
+@diff-old-line: #d8453a;
+@diff-old-tint: #fdecea;
+@diff-old-text: #a3271d;
+@diff-new-line: #2e9d5b;
+@diff-new-tint: #e8f6ee;
+@diff-new-text: #1d6b3c;
+@diff-contains-line: #c9a227;
+
+.diff-old, .diff-new {
+  border-left: 4px solid;
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+.diff-old { border-left-color: @diff-old-line; background-color: @diff-old-tint; }
+.diff-new { border-left-color: @diff-new-line; background-color: @diff-new-tint; }
+.diff-contains {
+  border-left: 4px dashed @diff-contains-line;
+  padding-left: 10px;
+}
+
+.diff-label {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fff;
+}
+.diff-old > .diff-label { color: @diff-old-text; border: 1px solid @diff-old-line; }
+.diff-new > .diff-label { color: @diff-new-text; border: 1px solid @diff-new-line; }
+.diff-contains > .diff-label { color: #6b5410; border: 1px solid @diff-contains-line; }
+
+.diff-count {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: @diff-contains-line;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
 // Form builder
 .highlight-field {
   border: @global-primary solid 1px;

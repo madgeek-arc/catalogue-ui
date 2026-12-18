@@ -21,6 +21,7 @@ import {
 import { CommentAnchorDirective } from "../../../../shared/directives/comment-anchor.directive";
 import { CommentingWebsocketService } from "../../../../services/commenting-websocket.service";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { DIFF_SIDE } from "../../compare-versions/diff-side.directive";
 
 @Component({
   selector: 'app-base-field-html',
@@ -40,6 +41,8 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 export class BaseFieldHtmlComponent implements OnInit, OnChanges {
   private destroyRef = inject(DestroyRef);
   protected commentingService = inject(CommentingWebsocketService);
+  /** Set when the field is shown as one side of a comparison of two versions. */
+  protected diffSide = inject(DIFF_SIDE, { optional: true });
 
   @Input() form!: UntypedFormGroup;
   @Input() fieldData!: Field;

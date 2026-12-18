@@ -1,8 +1,14 @@
+@let diffMarker = diffSide?.marker(inputId);
 <div class="reference-item uk-margin-small-bottom uk-visible-toggle" [anchorContainer]="scrollContainer"
      commentAnchor="{{fieldData.id}}" [arrayPosition]="position"
      [ngClass]="[fieldData.form.display?.cssClasses || '',
                 (hideField || !fieldData.form.display?.visible) ? 'uk-hidden clear-style' : '',
+                diffMarker?.cssClass ?? ''
                  ]">
+
+  @if (diffMarker?.label) {
+    <span class="diff-label diff-label-{{diffMarker.kind}}">{{ diffMarker.label }}</span>
+  }
 
   @if (fieldData.label.text) {
     <div class="uk-margin-bottom">

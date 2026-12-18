@@ -6,14 +6,24 @@
       <ng-content select=".form-top-section"></ng-content>
     </div>
     <div class="uk-flex uk-flex-middle" style="gap: 8px; flex: 0 0 auto;">
+      @if (diff) {
+        <label class="uk-text-small uk-margin-right" style="white-space: nowrap;">
+          <input class="uk-checkbox uk-margin-small-right" type="checkbox" [checked]="onlyChanges()"
+                 (change)="onlyChanges.set($any($event.target).checked)">Show only changes
+        </label>
+      }
       <ng-content select=".form-actions-section"></ng-content>
     </div>
   </div>
 
+  @if (diff && !diff.first) {
+    <div class="uk-text-meta uk-margin-small-top">No differences between these versions.</div>
+  }
+
   <!--Chapter Selection-->
   @if (ready && model) {
     <div [ngClass]="{'uk-hidden': (model.sections.length === 1 || !model.sections[0].subSections)}" style="margin-top: 8px;">
-      <ul class="uk-tab" style="margin-bottom: 0;" data-uk-tab="connect: #top-navigation-tabs; animation: uk-animation-fade">
+      <ul class="uk-tab" style="margin-bottom: 0;" [attr.data-uk-tab]="chapterTabOptions()">
         @for (section of model.sections; track section; let i = $index) {
           <li class="">
             @if ((!section.subType || section.subType===subType)) {
@@ -22,6 +32,9 @@
                 {{section.name}}
                 @if (section.subSections?.length) {
                   <span class="uk-text-meta">{{ section.subSections.length }}</span>
+                }
+                @if (diff?.chapterCounts.get(section.id); as changes) {
+                  <span class="diff-count" [title]="changes + ' changed fields'">{{ changes }}</span>
                 }
               </a>
             }
@@ -43,7 +56,8 @@
               [entryA]="entryA" [entryB]="entryB" [fields]="model.sections[i].subSections"
               [chapter]="model.sections[i]" [vocabularies]="vocabulariesMap"
               [subVocabularies]="subVocabularies"
-              [chapterIndex]="i" [sectionsCount]="model.sections.length">
+              [chapterIndex]="i" [sectionsCount]="model.sections.length"
+              [diff]="diff" [onlyChanges]="onlyChanges()" [initialTab]="firstSubSection(i)">
             </app-chapter-compare>
           } @else {
             <i class="loader-big" aria-hidden="true"></i>

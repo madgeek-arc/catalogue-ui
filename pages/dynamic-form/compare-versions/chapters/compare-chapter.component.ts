@@ -1,15 +1,16 @@
-import {Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy} from "@angular/core";
+import {Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy} from "@angular/core";
 import { UntypedFormGroup, FormsModule, ReactiveFormsModule } from "@angular/forms";
-import {Section, Tab} from "../../../../domain/dynamic-form-model";
-import BitSet from "bitset";
+import {Section} from "../../../../domain/dynamic-form-model";
 import { NgStyle, NgClass, DatePipe } from "@angular/common";
 import { DynamicFormFieldsComponent } from "../../fields/dynamic-form-fields.component";
+import { AnswerDiff } from "../answer-diff";
+import { DiffSideDirective } from "../diff-side.directive";
 
 @Component({
     selector: 'app-chapter-compare',
     templateUrl: 'compare-chapter.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [NgStyle, NgClass, FormsModule, ReactiveFormsModule, DynamicFormFieldsComponent, DatePipe]
+    imports: [NgStyle, NgClass, FormsModule, ReactiveFormsModule, DynamicFormFieldsComponent, DatePipe, DiffSideDirective]
 })
 
 export class CompareChapterComponent implements OnChanges {
@@ -27,6 +28,12 @@ export class CompareChapterComponent implements OnChanges {
   @Input() sectionsCount: number = 1;
   /** How many subsections to render. The others show a loader. */
   @Input() renderedSubSections: number = Infinity;
+  /** Differences between the two versions, when two are compared. */
+  @Input() diff: AnswerDiff | null = null;
+  /** Whether unchanged fields are hidden. */
+  @Input() onlyChanges = false;
+  /** The subsection to open first. */
+  @Input() initialTab = 0;
 
   protected String = String;
 
@@ -35,11 +42,19 @@ export class CompareChapterComponent implements OnChanges {
   tabIndex= 0;
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['initialTab']) {
+      this.tabIndex = this.initialTab;
+    }
     if (this.fields) {
       this.ready = true
     }
   }
 
+
+  /** Whether the field is shown with the current filter. */
+  isShown(fieldId: string): boolean {
+    return !this.onlyChanges || !this.diff || this.diff.changedFields.has(fieldId);
+  }
 
   /** tab prev next buttons **/
   setTabIndex(i: number) {

@@ -1,10 +1,11 @@
-import { Component, inject, Injector, Input, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
+import { Component, inject, Injector, Input, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, signal } from "@angular/core";
 import {UntypedFormArray, UntypedFormBuilder, UntypedFormGroup} from "@angular/forms";
 import {Field, Model, Section} from "../../../../domain/dynamic-form-model";
 import {FormControlService} from "../../../../services/form-control.service";
 import { NgClass } from "@angular/common";
 import { StagedRendering } from "../../../../shared/utils/staged-rendering";
 import { CompareChapterComponent } from "../chapters/compare-chapter.component";
+import { AnswerDiff, diffAnswers } from "../answer-diff";
 
 @Component({
     selector: 'app-compare-surveys',
@@ -34,6 +35,10 @@ export class CompareSurveysComponent implements OnChanges, OnDestroy {
   @Input() tabsHeader: string = null;
 
   ready = false;
+  /** Differences between the two versions, when two are compared. */
+  diff: AnswerDiff | null = null;
+  /** Whether unchanged fields are hidden. */
+  readonly onlyChanges = signal(false);
 
   formA = this.fb.group({});
   formB = this.fb.group({});
@@ -42,14 +47,17 @@ export class CompareSurveysComponent implements OnChanges, OnDestroy {
     if (this.model && this.payloadA?.answer) {
       this.createForm(this.formA);
       this.patchForm(this.formA, this.payloadA.answer);
+      this.diff = null;
       if (this.payloadB?.answer) {
         this.createForm(this.formB);
         this.patchForm(this.formB, this.payloadB.answer);
+        this.diff = diffAnswers(this.model, this.subType, this.payloadA.answer, this.payloadB.answer);
       }
       this.ready = true;
       this.renderChapters();
     } else {
       this.staged.reset();
+      this.diff = null;
       this.formA = this.fb.group({});
       this.formB = this.fb.group({});
     }
@@ -63,6 +71,16 @@ export class CompareSurveysComponent implements OnChanges, OnDestroy {
         form.markAsUntouched();
       }
     });
+  }
+
+  /** Options of the chapter tabs, opening the first chapter with changes. */
+  chapterTabOptions(): string {
+    return `connect: #top-navigation-tabs; animation: uk-animation-fade; active: ${this.diff?.first?.chapter ?? 0}`;
+  }
+
+  /** The subsection a chapter opens on: its first one with changes, if the comparison starts there. */
+  firstSubSection(chapterIndex: number): number {
+    return this.diff?.first?.chapter === chapterIndex ? this.diff.first.subSection : 0;
   }
 
   ngOnDestroy() {

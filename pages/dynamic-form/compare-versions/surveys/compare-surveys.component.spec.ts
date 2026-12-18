@@ -71,6 +71,36 @@ describe('CompareSurveysComponent', () => {
     expect(fixture.componentInstance.formB.getRawValue()).toEqual(payload('b').answer);
   });
 
+  it('highlights the changed fields on both sides and counts them on the chapter tabs', async () => {
+    const changed = payload('a');
+    changed.answer['Chapter 1']['question1-1'] = 'b';
+    create({ payloadA: payload('a'), payloadB: changed, entryA: entry, entryB: entry });
+
+    await vi.waitFor(() => expect(count('app-field')).toBe(8));
+    expect(count('.diff-old')).toBe(1);
+    expect(count('.diff-new')).toBe(1);
+    expect(fixture.nativeElement.querySelector('.diff-new .diff-label').textContent).toContain('Edited');
+    const chapterBadges = fixture.nativeElement.querySelectorAll('.uk-tab:not(.uk-tab-left) .diff-count');
+    expect(Array.from(chapterBadges, (badge: Element) => badge.textContent.trim())).toEqual(['1']);
+  });
+
+  it('hides unchanged fields when only changes are shown', async () => {
+    const changed = payload('a');
+    changed.answer['Chapter 0']['question0-0'] = 'b';
+    create({ payloadA: payload('a'), payloadB: changed, entryA: entry, entryB: entry });
+    await vi.waitFor(() => expect(count('app-field')).toBe(8));
+
+    fixture.componentInstance.onlyChanges.set(true);
+    await fixture.whenStable();
+    expect(count('app-field')).toBe(2);
+  });
+
+  it('leaves a single version unmarked', async () => {
+    create({ payloadA: payload('a') });
+    await vi.waitFor(() => expect(count('app-field')).toBe(4));
+    expect(count('.diff-old, .diff-new, .diff-count')).toBe(0);
+  });
+
   it('starts from the first subsection again when another version is shown', async () => {
     create({ payloadA: payload('a') });
     await vi.waitFor(() => expect(count('app-field')).toBe(4));
