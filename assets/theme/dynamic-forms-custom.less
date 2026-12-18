@@ -180,8 +180,12 @@ ng-select .ng-clear {
   padding-left: 10px;
 }
 
-// Answers in a comparison are read, not edited: show them as plain text and long text in full
-.diff-side {
+// Read-only answers are read, not edited: show them as plain text and long text in full
+.field-readonly {
+  // Read-only fields block the mouse to stop edits; text boxes are disabled anyway, so let them scroll and be selected
+  .uk-disabled .uk-input, .uk-disabled .uk-textarea {
+    pointer-events: auto;
+  }
   .uk-input:disabled, .uk-textarea:disabled, .uk-select:disabled {
     color: #333;
     background-color: #fff;

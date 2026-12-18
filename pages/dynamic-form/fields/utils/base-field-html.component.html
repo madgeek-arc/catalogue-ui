@@ -9,7 +9,8 @@
      [ngClass]="[fieldData.form.display?.cssClasses || '',
                 (hideField || !fieldData.form.display?.visible) ? 'uk-hidden clear-style' : '',
                 diffMarker?.cssClass ?? '',
-                labelOnly ? 'diff-unchanged' : ''
+                labelOnly ? 'diff-unchanged' : '',
+                readonly ? 'field-readonly' : ''
                  ]">
 
   @if (diffMarker?.label) {

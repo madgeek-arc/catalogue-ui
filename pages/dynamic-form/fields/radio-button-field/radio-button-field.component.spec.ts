@@ -48,4 +48,14 @@ describe('RadioButtonFieldComponent', () => {
   it('does not offer to clear the selection of a disabled field', () => {
     expect(render(host => host.form.disable())).not.toContain('Clear selection');
   });
+
+  it('marks a read-only field to be shown for reading, and leaves an editable one as it is', () => {
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.field-readonly')).toBeNull();
+
+    fixture.componentRef.setInput('readonly', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.field-readonly')).not.toBeNull();
+  });
 });

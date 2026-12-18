@@ -27,8 +27,7 @@ export const DIFF_SIDE = new InjectionToken<DiffSideDirective>('DIFF_SIDE');
  */
 @Directive({
   selector: '[appDiffSide]',
-  providers: [{ provide: DIFF_SIDE, useExisting: DiffSideDirective }],
-  host: { class: 'diff-side' }
+  providers: [{ provide: DIFF_SIDE, useExisting: DiffSideDirective }]
 })
 export class DiffSideDirective {
   readonly side = input.required<DiffSide>({ alias: 'appDiffSide' });
