@@ -182,8 +182,9 @@ ng-select .ng-clear {
 
 // Read-only answers are read, not edited: show them as plain text and long text in full
 .field-readonly {
-  // Read-only fields block the mouse to stop edits; text boxes are disabled anyway, so let them scroll and be selected
-  .uk-disabled .uk-input, .uk-disabled .uk-textarea {
+  // Read-only fields block the mouse to stop edits; a disabled text box cannot be edited, so let it scroll and be
+  // selected. One that is still enabled stays blocked.
+  .uk-disabled .uk-input:disabled, .uk-disabled .uk-textarea:disabled {
     pointer-events: auto;
   }
   .uk-input:disabled, .uk-textarea:disabled, .uk-select:disabled {
