@@ -37,13 +37,13 @@ describe('SurveyComponent', () => {
   const subSectionItems = () => fixture.nativeElement.querySelectorAll('[id^=side-tab-] > li').length;
   const items = () => fixture.nativeElement.querySelectorAll(`#${fixture.componentInstance.topTabsId} > li`).length;
 
-  const create = () => {
+  const create = (validated = false) => {
     const model = new Model();
     model.sections = [0, 1, 2].map(chapter);
     const answer = Object.fromEntries([0, 1, 2].map(i =>
       [`Chapter ${i}`, {[`question${i}`]: i === 2 ? 'No' : 'Yes', [`details${i}`]: 'text'}]));
     fixture = TestBed.createComponent(SurveyComponent);
-    fixture.componentRef.setInput('payload', {answer});
+    fixture.componentRef.setInput('payload', {answer, validated});
     fixture.componentRef.setInput('model', model);
     fixture.autoDetectChanges();
   };
@@ -99,6 +99,15 @@ describe('SurveyComponent', () => {
     create();
     await renderAll();
 
+    expect(fixture.nativeElement.querySelectorAll('app-chapter input').length).toBeGreaterThan(0);
+    expect(fixture.nativeElement.querySelectorAll('app-chapter input:not([disabled])').length).toBe(0);
+  });
+
+  it('leaves no editable input in a validated answer, nor sends edits from it', async () => {
+    create(true);
+    await renderAll();
+
+    expect(fixture.componentInstance.editMode).toBe(false);
     expect(fixture.nativeElement.querySelectorAll('app-chapter input').length).toBeGreaterThan(0);
     expect(fixture.nativeElement.querySelectorAll('app-chapter input:not([disabled])').length).toBe(0);
   });

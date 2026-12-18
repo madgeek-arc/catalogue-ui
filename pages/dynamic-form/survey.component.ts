@@ -243,6 +243,12 @@ export class SurveyComponent implements OnInit, OnChanges, OnDestroy, AfterViewI
       this.validate = true;
     }
 
+    // A validated answer is locked: shown read-only, whatever the URL
+    if (this.payload?.validated) {
+      this.readonly = true;
+      this.validate = false;
+    }
+
     if (this.payload && !(this.readonly || this.freeView)) {
       this.editMode = true;
     }
@@ -281,9 +287,6 @@ export class SurveyComponent implements OnInit, OnChanges, OnDestroy, AfterViewI
         this.previousValue = cloneDeep(this.form.value);
         this.form.markAllAsTouched();
         this.cd.detectChanges();
-        if (this.readonly) {
-          this.disableWhenRendered = true;
-        }
 
         if (this.editMode) {
           this.form.valueChanges.pipe(
@@ -317,15 +320,13 @@ export class SurveyComponent implements OnInit, OnChanges, OnDestroy, AfterViewI
         }
       }
 
-      if (this.payload?.validated) {
-        this.readonly = true;
-        this.validate = false;
-      } else if (this.validate) {
+      if (this.validate) {
         UIkit.modal('#validation-modal').show();
       }
+      this.disableWhenRendered = this.readonly;
       this.ready = true;
       // detectChanges() above already checked this view and cleared its dirty flag, so mark it again or the
-      // final state (ready, a validated answer's readonly) would not render.
+      // final state (ready) would not render.
       this.cd.markForCheck();
       this.renderChapters();
     }
