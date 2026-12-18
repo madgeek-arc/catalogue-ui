@@ -14,6 +14,10 @@ class HostComponent {
     paths: new Map<string, DiffKind>([
       ['C.a', 'edited'], ['C.b', 'added'], ['C.c', 'removed'], ['C.d', 'contains'], ['C.d.[0].e', 'contains']
     ]),
+    texts: new Map([['C.a', {
+      older: [{ text: 'old', changed: true }, { text: ' text', changed: false }],
+      newer: [{ text: 'new', changed: true }, { text: ' text', changed: false }]
+    }]]),
     changedFields: new Set(), chapterCounts: new Map(), subSectionCounts: new Map(), first: null
   };
   directive = viewChild.required(DiffSideDirective);
@@ -56,5 +60,11 @@ describe('DiffSideDirective', () => {
     expect(filtered.isHidden('C.z')).toBe(true);
     expect(filtered.isHidden('C.b')).toBe(false);
     expect(filtered.isHidden('C.d.[0].e')).toBe(false);
+  });
+
+  it('gives each side its own words of an edited text', () => {
+    expect(directive({ side: 'old' }).textSegments('C.a')[0].text).toBe('old');
+    expect(directive({ side: 'new' }).textSegments('C.a')[0].text).toBe('new');
+    expect(directive({ side: 'new' }).textSegments('C.b')).toBeNull();
   });
 });

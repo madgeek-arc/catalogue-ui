@@ -126,4 +126,46 @@ describe('diffAnswers', () => {
     const diff = diffAnswers(m, null, { model: { a: 'x' } }, { model: { a: 'y' } });
     expect(diff.paths).toEqual(new Map([['model.a', 'edited']]));
   });
+
+  it('splits an edited text into the words each side changed', () => {
+    const m = model(chapter('C', [section('S', [field('t', FieldType.largeText)])]));
+    const text = diffAnswers(m, null, { C: { t: 'The old answer' } }, { C: { t: 'The new answer, longer' } }).texts.get('C.t');
+    const marked = (segments: { text: string; changed: boolean }[]) =>
+      segments.filter(segment => segment.changed).map(segment => segment.text.trim()).join('|');
+    expect(marked(text.older)).toBe('old');
+    expect(marked(text.newer)).toBe('new|, longer');
+  });
+
+  it('keeps the exact text of each side, whitespace included', () => {
+    const m = model(chapter('C', [section('S', [field('t', FieldType.largeText)])]));
+    const older = 'First line\n\nsecond  line';
+    const newer = 'First line\nsecond line!';
+    const text = diffAnswers(m, null, { C: { t: older } }, { C: { t: newer } }).texts.get('C.t');
+    expect(text.older.map(segment => segment.text).join('')).toBe(older);
+    expect(text.newer.map(segment => segment.text).join('')).toBe(newer);
+  });
+
+  it('compares the visible text of rich text', () => {
+    const m = model(chapter('C', [section('S', [field('r', FieldType.richText)])]));
+    const diff = diffAnswers(m, null, { C: { r: '<p>One &amp; two</p>' } }, { C: { r: '<p>One &amp; <b>three</b></p>' } });
+    const text = diff.texts.get('C.r');
+    expect(text.older.map(segment => segment.text).join('')).toBe('One & two');
+    expect(text.newer.filter(segment => segment.changed).map(segment => segment.text)).toEqual(['three']);
+  });
+
+  it('leaves a formatting-only change of rich text to the field', () => {
+    const m = model(chapter('C', [section('S', [field('r', FieldType.richText)])]));
+    const diff = diffAnswers(m, null, { C: { r: '<p>Same words</p>' } }, { C: { r: '<p><b>Same</b> words</p>' } });
+    expect(diff.paths.get('C.r')).toBe('edited');
+    expect(diff.texts.has('C.r')).toBe(false);
+  });
+
+  it('splits only single texts, not lists, numbers or choices', () => {
+    const m = model(chapter('C', [section('S', [
+      field('list', FieldType.string, { multiple: true }), field('n', FieldType.number), field('choice', FieldType.radio)
+    ])]));
+    const diff = diffAnswers(m, null, { C: { list: ['a'], n: 1, choice: 'yes' } }, { C: { list: ['b'], n: 2, choice: 'no' } });
+    expect(diff.paths.size).toBe(3);
+    expect(diff.texts.size).toBe(0);
+  });
 });

@@ -2,6 +2,8 @@
 <!-- Without changes while only changes are shown, a field keeps its label and leaves out its answer, as context for its changed siblings -->
 @let labelOnly = diffSide?.isHidden(inputId) ?? false;
 @let compact = diffSide?.compact() ?? false;
+<!-- An edited text in a comparison shows its words, with the removed or added ones marked, in place of the field -->
+@let textSegments = diffSide?.textSegments(inputId);
 <div class="reference-item uk-margin-small-bottom uk-visible-toggle" [anchorContainer]="scrollContainer"
      commentAnchor="{{fieldData.id}}" [arrayPosition]="position"
      [ngClass]="[fieldData.form.display?.cssClasses || '',
@@ -54,7 +56,11 @@
 
   <!-- Don't show content for paused and external fields -->
   @if (fieldData.kind !== 'paused' && fieldData.kind !== 'external' && !labelOnly) {
-    <ng-content></ng-content>
+    @if (textSegments) {
+      <div class="diff-text uk-width-9-10">@for (segment of textSegments; track $index) {@if (segment.changed) {<span [class]="diffSide?.side() === 'old' ? 'diff-text-removed' : 'diff-text-added'">{{ segment.text }}</span>} @else {<ng-container>{{ segment.text }}</ng-container>}}</div>
+    } @else {
+      <ng-content></ng-content>
+    }
   }
 
   @if (fieldData.form.suggestion.text && !compact) {

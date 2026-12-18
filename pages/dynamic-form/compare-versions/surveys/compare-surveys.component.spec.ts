@@ -84,6 +84,22 @@ describe('CompareSurveysComponent', () => {
     expect(Array.from(chapterBadges, (badge: Element) => badge.textContent.trim())).toEqual(['1']);
   });
 
+  it('shows the changed words of an edited text on each side', async () => {
+    const older = payload('a');
+    older.answer['Chapter 0']['question0-0'] = 'keep this old word';
+    const newer = payload('a');
+    newer.answer['Chapter 0']['question0-0'] = 'keep this new word';
+    create({ payloadA: older, payloadB: newer, entryA: entry, entryB: entry });
+    await vi.waitFor(() => expect(count('app-field')).toBe(8));
+
+    const element: HTMLElement = fixture.nativeElement;
+    const texts = Array.from(element.querySelectorAll('.diff-text'), text => text.textContent);
+    expect(texts).toEqual(['keep this old word', 'keep this new word']);
+    expect(element.querySelector('.diff-old .diff-text-removed').textContent).toBe('old');
+    expect(element.querySelector('.diff-new .diff-text-added').textContent).toBe('new');
+    expect(element.querySelector('.diff-old .diff-text-added')).toBeNull();
+  });
+
   it('hides unchanged fields when only changes are shown', async () => {
     const changed = payload('a');
     changed.answer['Chapter 0']['question0-0'] = 'b';

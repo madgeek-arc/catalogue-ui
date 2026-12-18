@@ -196,6 +196,29 @@ ng-select .ng-clear {
   }
 }
 
+.diff-text {
+  padding: 8px 12px;
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+  background: #fff;
+  color: #333;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.diff-text-removed {
+  background: #f9c9c4;
+  color: @diff-old-text;
+  text-decoration: line-through;
+  border-radius: 2px;
+}
+.diff-text-added {
+  background: #bfe8cf;
+  color: @diff-new-text;
+  border-radius: 2px;
+}
+
 .diff-unchanged {
   opacity: .55;
   .uk-form-label { margin-bottom: 0; }

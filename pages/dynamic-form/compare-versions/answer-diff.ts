@@ -1,3 +1,4 @@
+import { diffWordsWithSpace } from 'diff';
 import { Field, Model, Section } from '../../../domain/dynamic-form-model';
 
 /**
@@ -6,12 +7,29 @@ import { Field, Model, Section } from '../../../domain/dynamic-form-model';
  */
 export type DiffKind = 'added' | 'removed' | 'edited' | 'contains';
 
+/** A run of text that is the same on both sides, or that only one side has. */
+export interface TextSegment {
+  text: string;
+  changed: boolean;
+}
+
+/**
+ * An edited text split into runs of words, as each side shows it: the older text with its removed words marked, the
+ * newer one with its added words marked.
+ */
+export interface TextDiff {
+  older: TextSegment[];
+  newer: TextSegment[];
+}
+
 export interface AnswerDiff {
   /**
    * Changes by control path, written as the form writes it: `chapter.field.[0].subField`. The items of a composite
    * list with changes inside are listed too, as `chapter.field.[0]`.
    */
   readonly paths: ReadonlyMap<string, DiffKind>;
+  /** Word changes of the edited text fields, by control path. Rich text is compared as its visible text. */
+  readonly texts: ReadonlyMap<string, TextDiff>;
   /** Ids of the top-level fields with any change. */
   readonly changedFields: ReadonlySet<string>;
   /** Number of changed top-level fields, by chapter id. */
@@ -28,7 +46,7 @@ export interface AnswerDiff {
  * skipped. Missing values, blank text and lists or groups holding only such values all count as empty.
  */
 export function diffAnswers(model: Model, subType: string | null, older: object | null, newer: object | null): AnswerDiff {
-  const paths = new Map<string, DiffKind>();
+  const changes: Changes = { paths: new Map(), texts: new Map() };
   const changedFields = new Set<string>();
   const chapterCounts = new Map<string, number>();
   const subSectionCounts = new Map<string, number>();
@@ -53,7 +71,7 @@ export function diffAnswers(model: Model, subType: string | null, older: object 
       for (const field of subSection.fields ?? []) {
         if (!isShown(field)) continue;
         const path = `${chapter.key}.${field.name}`;
-        if (compareField(field, path, older?.[chapter.key]?.[field.name], newer?.[chapter.key]?.[field.name], paths)) {
+        if (compareField(field, path, older?.[chapter.key]?.[field.name], newer?.[chapter.key]?.[field.name], changes)) {
           changedFields.add(field.id);
           count++;
         }
@@ -69,17 +87,31 @@ export function diffAnswers(model: Model, subType: string | null, older: object 
     }
   });
 
-  return { paths, changedFields, chapterCounts, subSectionCounts, first };
+  return { ...changes, changedFields, chapterCounts, subSectionCounts, first };
 }
 
+interface Changes {
+  paths: Map<string, DiffKind>;
+  texts: Map<string, TextDiff>;
+}
+
+const TEXT_TYPES = new Set(['string', 'url', 'email', 'phone', 'largeText', 'richText']);
+
 /** Records the changes of one field under `path`. Returns whether there are any. */
-function compareField(field: Field, path: string, older: unknown, newer: unknown, paths: Map<string, DiffKind>): boolean {
+function compareField(field: Field, path: string, older: unknown, newer: unknown, changes: Changes): boolean {
   const subFields = (field.subFields ?? []).filter(isShown);
   const isGroup = (field.typeInfo.type === 'composite' || field.typeInfo.type === 'chooseOne') && subFields.length > 0;
 
   if (!isGroup) {
     const kind = compareValues(field, older, newer);
-    if (kind) paths.set(path, kind);
+    if (kind) changes.paths.set(path, kind);
+    if (kind === 'edited' && TEXT_TYPES.has(field.typeInfo.type) && !field.typeInfo.multiplicity) {
+      const text = diffText(field.typeInfo.type === 'richText', older, newer);
+      // Rich text whose visible text is the same changed in its formatting only, which the field itself shows
+      if (text.newer.some(segment => segment.changed) || text.older.some(segment => segment.changed)) {
+        changes.texts.set(path, text);
+      }
+    }
     return kind !== null;
   }
 
@@ -88,22 +120,22 @@ function compareField(field: Field, path: string, older: unknown, newer: unknown
     const olderItems = asArray(older);
     const newerItems = asArray(newer);
     for (let i = 0; i < Math.max(olderItems.length, newerItems.length); i++) {
-      if (compareGroup(subFields, `${path}.[${i}]`, olderItems[i], newerItems[i], paths)) {
-        paths.set(`${path}.[${i}]`, 'contains');
+      if (compareGroup(subFields, `${path}.[${i}]`, olderItems[i], newerItems[i], changes)) {
+        changes.paths.set(`${path}.[${i}]`, 'contains');
         changed = true;
       }
     }
   } else {
-    changed = compareGroup(subFields, path, older, newer, paths);
+    changed = compareGroup(subFields, path, older, newer, changes);
   }
-  if (changed) paths.set(path, 'contains');
+  if (changed) changes.paths.set(path, 'contains');
   return changed;
 }
 
-function compareGroup(subFields: Field[], path: string, older: unknown, newer: unknown, paths: Map<string, DiffKind>): boolean {
+function compareGroup(subFields: Field[], path: string, older: unknown, newer: unknown, changes: Changes): boolean {
   let changed = false;
   for (const subField of subFields) {
-    changed = compareField(subField, `${path}.${subField.name}`, older?.[subField.name], newer?.[subField.name], paths) || changed;
+    changed = compareField(subField, `${path}.${subField.name}`, older?.[subField.name], newer?.[subField.name], changes) || changed;
   }
   return changed;
 }
@@ -115,6 +147,23 @@ function compareValues(field: Field, older: unknown, newer: unknown): DiffKind |
   if (a === null) return 'added';
   if (b === null) return 'removed';
   return JSON.stringify(a) === JSON.stringify(b) ? null : 'edited';
+}
+
+function diffText(html: boolean, older: unknown, newer: unknown): TextDiff {
+  const parts = diffWordsWithSpace(asText(older, html), asText(newer, html));
+  return {
+    older: parts.filter(part => !part.added).map(part => ({ text: part.value, changed: part.removed })),
+    newer: parts.filter(part => !part.removed).map(part => ({ text: part.value, changed: part.added }))
+  };
+}
+
+/** The text a value shows: for rich text, its visible text with a line break after each block. */
+function asText(value: unknown, html: boolean): string {
+  const text = value === null || value === undefined ? '' : String(value);
+  if (!html) return text;
+  const withBreaks = text.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h[1-6]|tr)>/gi, '\n');
+  const visible = new DOMParser().parseFromString(withBreaks, 'text/html').body.textContent ?? '';
+  return visible.replace(/\n{3,}/g, '\n\n').trim();
 }
 
 /**

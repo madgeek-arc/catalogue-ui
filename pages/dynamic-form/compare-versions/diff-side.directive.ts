@@ -1,5 +1,5 @@
 import { Directive, InjectionToken, input } from '@angular/core';
-import { AnswerDiff, DiffKind } from './answer-diff';
+import { AnswerDiff, DiffKind, TextSegment } from './answer-diff';
 
 export type DiffSide = 'old' | 'new';
 
@@ -37,6 +37,13 @@ export class DiffSideDirective {
   readonly compact = input(false);
   /** Whether fields without changes are hidden, down to the sub-fields and list items of composites. */
   readonly onlyChanges = input(false);
+
+  /** The words of the edited text at `path` as this side shows them, with its changed words marked, or null. */
+  textSegments(path: string | undefined): TextSegment[] | null {
+    const text = path ? this.diff()?.texts.get(path) : undefined;
+    if (!text) return null;
+    return this.side() === 'old' ? text.older : text.newer;
+  }
 
   /** Whether the control at `path` is left out because only changes are shown and it has none on either side. */
   isHidden(path: string | undefined): boolean {
