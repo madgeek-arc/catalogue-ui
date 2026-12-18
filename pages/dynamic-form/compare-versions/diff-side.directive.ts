@@ -27,11 +27,21 @@ export const DIFF_SIDE = new InjectionToken<DiffSideDirective>('DIFF_SIDE');
  */
 @Directive({
   selector: '[appDiffSide]',
-  providers: [{ provide: DIFF_SIDE, useExisting: DiffSideDirective }]
+  providers: [{ provide: DIFF_SIDE, useExisting: DiffSideDirective }],
+  host: { class: 'diff-side' }
 })
 export class DiffSideDirective {
   readonly side = input.required<DiffSide>({ alias: 'appDiffSide' });
   readonly diff = input<AnswerDiff | null>(null);
+  /** Whether descriptions and suggestions are left out, as they are the same on both sides. */
+  readonly compact = input(false);
+  /** Whether fields without changes are hidden, down to the sub-fields and list items of composites. */
+  readonly onlyChanges = input(false);
+
+  /** Whether the control at `path` is left out because only changes are shown and it has none on either side. */
+  isHidden(path: string | undefined): boolean {
+    return this.onlyChanges() && !!this.diff() && !(path && this.diff().paths.has(path));
+  }
 
   /**
    * The marker for the control at `path` on this side, or null when it is unchanged or holds nothing to show here:

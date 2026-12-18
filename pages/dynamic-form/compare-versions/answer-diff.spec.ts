@@ -86,7 +86,9 @@ describe('diffAnswers', () => {
       { C: { people: [{ name: 'A', role: 's' }, { name: 'B', role: 'r' }, { name: 'C', role: null }] } });
     expect(diff.paths).toEqual(new Map([
       ['C.people.[0].role', 'edited'],
+      ['C.people.[0]', 'contains'],
       ['C.people.[2].name', 'added'],
+      ['C.people.[2]', 'contains'],
       ['C.people', 'contains']
     ]));
   });
@@ -98,6 +100,7 @@ describe('diffAnswers', () => {
     expect(diff.paths).toEqual(new Map([
       ['C.people.[0].name', 'removed'],
       ['C.people.[0].role', 'removed'],
+      ['C.people.[0]', 'contains'],
       ['C.people', 'contains']
     ]));
   });

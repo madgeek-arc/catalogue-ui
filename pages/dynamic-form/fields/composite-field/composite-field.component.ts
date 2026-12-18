@@ -28,6 +28,7 @@ import { RadioButtonFieldComponent } from "../radio-button-field/radio-button-fi
 import { RichTextFieldComponent } from "../rich-text-field/rich-text-field.component";
 import { DateFieldComponent } from "../date-field/date-field.component";
 import { ScaleFieldComponent } from "../scale-field/scale-field.component";
+import { DIFF_SIDE } from "../../compare-versions/diff-side.directive";
 
 interface PositionChange {
   oldIndex: number;
@@ -66,6 +67,8 @@ export class CompositeFieldComponent implements OnInit {
   private formService = inject(FormControlService);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
+  /** Set when the field is shown as one side of a comparison of two versions. */
+  protected diffSide = inject(DIFF_SIDE, { optional: true });
 
   @Input() fieldData: Field;
   @Input() vocabularies: Map<string, object[]>;

@@ -32,6 +32,8 @@ export class CompareChapterComponent implements OnChanges {
   @Input() diff: AnswerDiff | null = null;
   /** Whether unchanged fields are hidden. */
   @Input() onlyChanges = false;
+  /** Whether descriptions are left out. */
+  @Input() compact = false;
   /** The subsection to open first. */
   @Input() initialTab = 0;
 

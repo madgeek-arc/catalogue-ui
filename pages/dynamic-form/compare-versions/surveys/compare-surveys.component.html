@@ -11,6 +11,10 @@
           <input class="uk-checkbox uk-margin-small-right" type="checkbox" [checked]="onlyChanges()"
                  (change)="onlyChanges.set($any($event.target).checked)">Show only changes
         </label>
+        <label class="uk-text-small uk-margin-right" style="white-space: nowrap;">
+          <input class="uk-checkbox uk-margin-small-right" type="checkbox" [checked]="showDescriptions()"
+                 (change)="showDescriptions.set($any($event.target).checked)">Show descriptions
+        </label>
       }
       <ng-content select=".form-actions-section"></ng-content>
     </div>
@@ -57,7 +61,8 @@
               [chapter]="model.sections[i]" [vocabularies]="vocabulariesMap"
               [subVocabularies]="subVocabularies"
               [chapterIndex]="i" [sectionsCount]="model.sections.length"
-              [diff]="diff" [onlyChanges]="onlyChanges()" [initialTab]="firstSubSection(i)">
+              [diff]="diff" [onlyChanges]="onlyChanges()" [compact]="!!diff && !showDescriptions()"
+              [initialTab]="firstSubSection(i)">
             </app-chapter-compare>
           } @else {
             <i class="loader-big" aria-hidden="true"></i>

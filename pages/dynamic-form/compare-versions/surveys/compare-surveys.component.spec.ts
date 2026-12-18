@@ -95,6 +95,61 @@ describe('CompareSurveysComponent', () => {
     expect(count('app-field')).toBe(2);
   });
 
+  it('leaves descriptions out of a comparison unless asked for', async () => {
+    const model = new Model();
+    model.sections = [0, 1].map(chapter);
+    model.sections[0].subSections[0].fields[0].form.description.text = 'Long instructions';
+    const changed = payload('a');
+    changed.answer['Chapter 0']['question0-0'] = 'b';
+    create({ model, payloadA: payload('a'), payloadB: changed, entryA: entry, entryB: entry });
+    await vi.waitFor(() => expect(count('app-field')).toBe(8));
+    expect(fixture.nativeElement.textContent).not.toContain('Long instructions');
+
+    fixture.componentInstance.showDescriptions.set(true);
+    await fixture.whenStable();
+    expect(count('.uk-form-description')).toBe(2);
+  });
+
+  it('keeps the label and description of an unchanged sub-field when only changes are shown', async () => {
+    const question = new Field('question', FieldType.string);
+    question.label.text = 'The question';
+    question.form.description.text = 'Long instructions';
+    const detail = new Field('detail', FieldType.string);
+    detail.label.text = 'The detail';
+    const group = new Field('group', FieldType.composite);
+    group.subFields = [question, detail];
+    const model = new Model();
+    model.sections = [{
+      id: 'c', name: 'C', order: 0, fields: null, required: { topLevel: 0, total: 0 },
+      subSections: [{ id: 's', name: 'S', order: 0, subSections: null, fields: [group], required: { topLevel: 0, total: 0 } }]
+    } as unknown as Section];
+    const older = { answer: { C: { group: { question: 'yes', detail: 'a' } } } };
+    const newer = { answer: { C: { group: { question: 'yes', detail: 'b' } } } };
+    create({ model, payloadA: older, payloadB: newer, entryA: entry, entryB: entry });
+    await vi.waitFor(() => expect(count('app-field')).toBe(2));
+    fixture.componentInstance.onlyChanges.set(true);
+    await fixture.whenStable();
+
+    const element: HTMLElement = fixture.nativeElement;
+    expect(count('.diff-unchanged')).toBe(2);
+    expect(element.querySelector('.diff-unchanged').textContent).toContain('The question');
+    expect(element.querySelector('.diff-unchanged input')).toBeNull();
+    expect(element.textContent).not.toContain('Long instructions');
+
+    fixture.componentInstance.showDescriptions.set(true);
+    await fixture.whenStable();
+    expect(element.querySelector('.diff-unchanged').textContent).toContain('Long instructions');
+  });
+
+  it('shows descriptions of a single version', async () => {
+    const model = new Model();
+    model.sections = [0, 1].map(chapter);
+    model.sections[0].subSections[0].fields[0].form.description.text = 'Long instructions';
+    create({ model, payloadA: payload('a') });
+    await vi.waitFor(() => expect(count('app-field')).toBe(4));
+    expect(count('.uk-form-description')).toBe(1);
+  });
+
   it('leaves a single version unmarked', async () => {
     create({ payloadA: payload('a') });
     await vi.waitFor(() => expect(count('app-field')).toBe(4));

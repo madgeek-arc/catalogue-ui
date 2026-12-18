@@ -1,9 +1,13 @@
 @let diffMarker = diffSide?.marker(inputId);
+<!-- Without changes while only changes are shown, a field keeps its label and leaves out its answer, as context for its changed siblings -->
+@let labelOnly = diffSide?.isHidden(inputId) ?? false;
+@let compact = diffSide?.compact() ?? false;
 <div class="reference-item uk-margin-small-bottom uk-visible-toggle" [anchorContainer]="scrollContainer"
      commentAnchor="{{fieldData.id}}" [arrayPosition]="position"
      [ngClass]="[fieldData.form.display?.cssClasses || '',
                 (hideField || !fieldData.form.display?.visible) ? 'uk-hidden clear-style' : '',
-                diffMarker?.cssClass ?? ''
+                diffMarker?.cssClass ?? '',
+                labelOnly ? 'diff-unchanged' : ''
                  ]">
 
   @if (diffMarker?.label) {
@@ -29,27 +33,31 @@
     </div>
   }
 
-  @if (fieldData.form.description?.showLess) {
-    @if (fieldData.form.description.text) {
-      <div class="uk-form-description uk-text-small uk-margin-bottom uk-width-9-10 {{fieldData.form.description.cssClasses}}"
-        style="{{fieldData.form.description.style}}">
-        <read-more-text [maxHeight]="46" [text]="fieldData.form.description.text"></read-more-text>
-      </div>
-    }
-  } @else {
-    @if (fieldData.form.description?.text) {
-      <div style="{{fieldData.form.description.style}}"
-        class="uk-form-description uk-text-small uk-margin-bottom uk-width-9-10 {{fieldData.form.description.cssClasses}}"
-        [innerHTML]="fieldData.form.description.text | safeUrl: 'html'">
-      </div>
+  <!-- Left out in the compact view of a comparison -->
+  @if (!compact) {
+    @if (fieldData.form.description?.showLess) {
+      @if (fieldData.form.description.text) {
+        <div class="uk-form-description uk-text-small uk-margin-bottom uk-width-9-10 {{fieldData.form.description.cssClasses}}"
+          style="{{fieldData.form.description.style}}">
+          <read-more-text [maxHeight]="46" [text]="fieldData.form.description.text"></read-more-text>
+        </div>
+      }
+    } @else {
+      @if (fieldData.form.description?.text) {
+        <div style="{{fieldData.form.description.style}}"
+          class="uk-form-description uk-text-small uk-margin-bottom uk-width-9-10 {{fieldData.form.description.cssClasses}}"
+          [innerHTML]="fieldData.form.description.text | safeUrl: 'html'">
+        </div>
+      }
     }
   }
+
   <!-- Don't show content for paused and external fields -->
-  @if (fieldData.kind !== 'paused' && fieldData.kind !== 'external') {
+  @if (fieldData.kind !== 'paused' && fieldData.kind !== 'external' && !labelOnly) {
     <ng-content></ng-content>
   }
 
-  @if (fieldData.form.suggestion.text) {
+  @if (fieldData.form.suggestion.text && !compact) {
     <div class="uk-margin-top">
       <div class="uk-suggestion uk-width-9-10 {{fieldData.form.suggestion.cssClasses}}"
            style="{{fieldData.form.suggestion.style}}" [innerHTML]="fieldData.form.suggestion.text">

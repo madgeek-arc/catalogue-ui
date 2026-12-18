@@ -7,7 +7,10 @@ import { Field, Model, Section } from '../../../domain/dynamic-form-model';
 export type DiffKind = 'added' | 'removed' | 'edited' | 'contains';
 
 export interface AnswerDiff {
-  /** Changes by control path, written as the form writes it: `chapter.field.[0].subField`. */
+  /**
+   * Changes by control path, written as the form writes it: `chapter.field.[0].subField`. The items of a composite
+   * list with changes inside are listed too, as `chapter.field.[0]`.
+   */
   readonly paths: ReadonlyMap<string, DiffKind>;
   /** Ids of the top-level fields with any change. */
   readonly changedFields: ReadonlySet<string>;
@@ -85,7 +88,10 @@ function compareField(field: Field, path: string, older: unknown, newer: unknown
     const olderItems = asArray(older);
     const newerItems = asArray(newer);
     for (let i = 0; i < Math.max(olderItems.length, newerItems.length); i++) {
-      changed = compareGroup(subFields, `${path}.[${i}]`, olderItems[i], newerItems[i], paths) || changed;
+      if (compareGroup(subFields, `${path}.[${i}]`, olderItems[i], newerItems[i], paths)) {
+        paths.set(`${path}.[${i}]`, 'contains');
+        changed = true;
+      }
     }
   } else {
     changed = compareGroup(subFields, path, older, newer, paths);

@@ -4,11 +4,12 @@ import { AnswerDiff, DiffKind } from './answer-diff';
 import { DiffSide, DiffSideDirective } from './diff-side.directive';
 
 @Component({
-  template: `<div [appDiffSide]="side" [diff]="diff"></div>`,
+  template: `<div [appDiffSide]="side" [diff]="diff" [onlyChanges]="onlyChanges"></div>`,
   imports: [DiffSideDirective]
 })
 class HostComponent {
   side: DiffSide = 'old';
+  onlyChanges = false;
   diff: AnswerDiff = {
     paths: new Map<string, DiffKind>([
       ['C.a', 'edited'], ['C.b', 'added'], ['C.c', 'removed'], ['C.d', 'contains'], ['C.d.[0].e', 'contains']
@@ -19,12 +20,13 @@ class HostComponent {
 }
 
 describe('DiffSideDirective', () => {
-  const marker = (side: DiffSide, path: string) => {
+  const directive = (setup: Partial<HostComponent>) => {
     const fixture = TestBed.createComponent(HostComponent);
-    fixture.componentInstance.side = side;
+    Object.assign(fixture.componentInstance, setup);
     fixture.detectChanges();
-    return fixture.componentInstance.directive().marker(path);
+    return fixture.componentInstance.directive();
   };
+  const marker = (side: DiffSide, path: string) => directive({ side }).marker(path);
 
   it('colours an edited value on both sides', () => {
     expect(marker('old', 'C.a')).toEqual({ kind: 'edited', cssClass: 'diff-old', label: 'Edited' });
@@ -46,5 +48,13 @@ describe('DiffSideDirective', () => {
   it('leaves unchanged and unknown paths unmarked', () => {
     expect(marker('new', 'C.z')).toBeNull();
     expect(marker('new', undefined)).toBeNull();
+  });
+
+  it('hides the unchanged controls only when only changes are shown', () => {
+    expect(directive({}).isHidden('C.z')).toBe(false);
+    const filtered = directive({ onlyChanges: true });
+    expect(filtered.isHidden('C.z')).toBe(true);
+    expect(filtered.isHidden('C.b')).toBe(false);
+    expect(filtered.isHidden('C.d.[0].e')).toBe(false);
   });
 });

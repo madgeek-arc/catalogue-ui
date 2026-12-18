@@ -10,7 +10,8 @@
         <div>
           <div appSortable (positionChanged)="onPositionChanged($event)" id="sortable-container">
             @for (control of fieldAsFormArray().controls; track control; let i = $index) {
-              <div id="{{i}}" [attr.data-index]="i" class="uk-width-expand uk-grid">
+              <div id="{{i}}" [attr.data-index]="i" class="uk-width-expand uk-grid"
+                   [class.uk-hidden]="diffSide?.isHidden(inputId + '.[' + i + ']')">
                 <div [formGroupName]="i" class="uk-width-9-10 uk-margin-medium-left"
                      [ngClass]="{'uk-margin-bottom formGroupElement': (fieldData.form.display?.hasBorder ?? null)}">
                   @if (fieldAsFormArray().length > 1 && !readonly) {

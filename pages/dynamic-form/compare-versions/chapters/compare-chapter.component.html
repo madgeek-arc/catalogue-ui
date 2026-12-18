@@ -1,6 +1,6 @@
 @if (ready) {
   <div style="min-height: 325px; background: var(--fb-bg, #f1f4f5);">
-    @if (chapter?.description) {
+    @if (chapter?.description && !compact) {
       <div class="uk-margin-top chapter-description" style="padding: 0 24px;">
         <p [innerHtml]="chapter.description"></p>
       </div>
@@ -76,7 +76,9 @@
                         <h6 class="uk-margin-remove-bottom">{{ group.name ?? 'Untitled Section' }}
                           <span class="uk-text-muted uk-text-small">{{ group.fields?.length ?? 0 }} fields</span>
                         </h6>
-                        <p [innerHTML]="group.description" class="uk-text-light uk-margin-remove-top uk-margin-remove-bottom uk-margin-remove-last-child"></p>
+                        @if (!compact) {
+                          <p [innerHTML]="group.description" class="uk-text-light uk-margin-remove-top uk-margin-remove-bottom uk-margin-remove-last-child"></p>
+                        }
                       </div>
                       @if (onlyChanges && diff && !diff.subSectionCounts.has(group.id)) {
                         <div class="uk-text-meta uk-text-center uk-margin-medium-top">No changes in this section.</div>
@@ -84,11 +86,11 @@
                       @for (fieldsData of group.fields; track fieldsData.id) {
                         @if (!fieldsData.deprecated && isShown(fieldsData.id)) {
                           <div [ngClass]="{'uk-hidden': !fieldsData.form.display?.visible}"
-                               style="display: flex; gap: 16px;" class="uk-margin-medium-bottom">
+                               style="display: flex; gap: 16px;" [class]="diff ? 'uk-margin-bottom' : 'uk-margin-medium-bottom'">
                             @if (formA) {
                               <div [ngStyle]="{'flex': entryB ? '1 1 0' : '1 1 100%'}" style="min-width: 0;">
-                                <div class="uk-card uk-card-body uk-card-default uk-animation-scale-up"
-                                     appDiffSide="old" [diff]="diff">
+                                <div class="uk-card uk-card-body uk-card-default uk-animation-scale-up" [class.uk-card-small]="!!diff"
+                                     appDiffSide="old" [diff]="diff" [compact]="compact" [onlyChanges]="onlyChanges">
                                   <app-field [editMode]="false" [readonly]="true" [fieldData]="fieldsData" [form]="formA">
                                   </app-field>
                                 </div>
@@ -96,8 +98,8 @@
                             }
                             @if (formB) {
                               <div style="flex: 1 1 0; min-width: 0;">
-                                <div class="uk-card uk-card-body uk-card-default uk-animation-scale-up"
-                                     appDiffSide="new" [diff]="diff">
+                                <div class="uk-card uk-card-body uk-card-default uk-animation-scale-up" [class.uk-card-small]="!!diff"
+                                     appDiffSide="new" [diff]="diff" [compact]="compact" [onlyChanges]="onlyChanges">
                                   <app-field [editMode]="false" [readonly]="true" [fieldData]="fieldsData" [form]="formB">
                                   </app-field>
                                 </div>

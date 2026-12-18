@@ -180,6 +180,28 @@ ng-select .ng-clear {
   padding-left: 10px;
 }
 
+// Answers in a comparison are read, not edited: show them as plain text and long text in full
+.diff-side {
+  .uk-input:disabled, .uk-textarea:disabled, .uk-select:disabled {
+    color: #333;
+    background-color: #fff;
+    border-color: #e5e5e5;
+  }
+  .uk-textarea:disabled {
+    // The theme gives textareas a fixed height, which content sizing needs to be released from
+    height: auto;
+    field-sizing: content;
+    min-height: 40px;
+    resize: none;
+  }
+}
+
+.diff-unchanged {
+  opacity: .55;
+  .uk-form-label { margin-bottom: 0; }
+  > .uk-margin-bottom { margin-bottom: 4px !important; }
+}
+
 .diff-label {
   display: inline-block;
   margin-bottom: 6px;
