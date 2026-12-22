@@ -1,4 +1,4 @@
-import { diffWordsWithSpace } from 'diff';
+import { diffWords } from './text-diff';
 import { Field, Model, Section } from '../../../domain/dynamic-form-model';
 
 /**
@@ -150,7 +150,7 @@ function compareValues(field: Field, older: unknown, newer: unknown): DiffKind |
 }
 
 function diffText(html: boolean, older: unknown, newer: unknown): TextDiff {
-  const parts = diffWordsWithSpace(asText(older, html), asText(newer, html));
+  const parts = diffWords(asText(older, html), asText(newer, html));
   return {
     older: parts.filter(part => !part.added).map(part => ({ text: part.value, changed: part.removed })),
     newer: parts.filter(part => !part.removed).map(part => ({ text: part.value, changed: part.added }))
